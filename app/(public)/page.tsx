@@ -2,7 +2,6 @@
 
 import { toast } from "sonner";
 import { Container } from "@/components/shared/Container";
-import { Logo } from "@/components/shared/Logo";
 import { SectionTitle } from "@/components/shared/SectionTitle";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -17,19 +16,14 @@ export default function HomePage() {
   };
 
   return (
-    <main className="min-h-svh py-10 sm:py-16">
+    <main className="py-10 sm:py-16">
       <Container className="space-y-10">
-        {/* হেডার ব্লক */}
-        <div className="flex items-center justify-between gap-4">
-          <Logo />
-          <Badge variant="secondary" className="rounded-full px-3 py-1">
-            Phase 3 base
-          </Badge>
-        </div>
-
         {/* হিরো সেকশন */}
         <section className="grid gap-8 rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-10 lg:grid-cols-[1.2fr_0.8fr]">
           <div className="space-y-5">
+            <Badge variant="secondary" className="w-fit rounded-full px-3 py-1">
+              Phase 4 base
+            </Badge>
             <SectionTitle
               eyebrow="Trusted community marketplace"
               title="Buy and sell pre-owned goods with confidence"
@@ -40,7 +34,7 @@ export default function HomePage() {
               <Button variant="outline">Explore listings soon</Button>
             </div>
             <p className="text-sm text-muted-foreground">
-              Colors, fonts, and shared components are now connected.
+              Navbar, footer, colors, fonts, and shared components are now connected.
             </p>
           </div>
 

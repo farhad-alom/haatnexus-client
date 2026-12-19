@@ -1,10 +1,14 @@
 ﻿import type { ReactNode } from "react";
+import { Footer } from "@/components/layout/Footer";
+import { Navbar } from "@/components/layout/Navbar";
 
 export default function PublicLayout({ children }: { children: ReactNode }) {
   return (
-    // পাবলিক পেজের বেসিক লেআউট (navbar/footer পরে যোগ হবে)
+    // পাবলিক পেজের লেআউট (Navbar + content + Footer)
     <div className="min-h-svh bg-background text-foreground">
+      <Navbar />
       {children}
+      <Footer />
     </div>
   );
 }
