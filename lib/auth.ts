@@ -9,6 +9,8 @@ interface StoredUser {
 }
 
 const mongoUri = process.env.MONGODB_URI;
+const googleClientId = process.env.GOOGLE_CLIENT_ID;
+const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET;
 
 // MongoDB URI না থাকলে স্পষ্ট এরর দেখানো হবে
 if (!mongoUri) {
@@ -33,6 +35,17 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
   },
+
+  // Google key দেওয়া থাকলে তবেই Google লগইন চালু হবে
+  socialProviders:
+    googleClientId && googleClientSecret
+      ? {
+          google: {
+            clientId: googleClientId,
+            clientSecret: googleClientSecret,
+          },
+        }
+      : undefined,
 
   // Express-এ JWT যাচাইয়ের জন্য প্লাগইন
   plugins: [jwt()],
