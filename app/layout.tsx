@@ -1,14 +1,27 @@
 ﻿import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Alata, Instrument_Sans, Spline_Sans_Mono } from "next/font/google";
 
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
+import { Toaster } from "@/components/ui/sonner";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
-// ফন্ট সেটআপ
-const geist = Geist({ subsets: ["latin"], variable: "--font-sans" });
+// হেডিং ফন্ট (Alata)
+const headingFont = Alata({
+  weight: "400",
+  subsets: ["latin"],
+  variable: "--font-heading",
+});
 
-const fontMono = Geist_Mono({
+// বডি ফন্ট (Instrument Sans)
+const bodyFont = Instrument_Sans({
+  subsets: ["latin"],
+  variable: "--font-body",
+});
+
+// মোনো ফন্ট (কোড/আইডি দেখানোর জন্য)
+const monoFont = Spline_Sans_Mono({
   subsets: ["latin"],
   variable: "--font-mono",
 });
@@ -28,11 +41,22 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={cn("antialiased", fontMono.variable, "font-sans", geist.variable)}
+      className={cn(
+        "antialiased",
+        headingFont.variable,
+        bodyFont.variable,
+        monoFont.variable
+      )}
     >
       <body>
-        {/* থিম প্রোভাইডার দিয়ে পুরো অ্যাপ র‍্যাপ করা */}
-        <ThemeProvider>{children}</ThemeProvider>
+        {/* থিম এবং টুলটিপ প্রোভাইডার দিয়ে অ্যাপ র‍্যাপ */}
+        <ThemeProvider>
+          <TooltipProvider>
+            {children}
+            {/* গ্লোবাল টোস্ট দেখানোর জায়গা */}
+            <Toaster richColors position="top-right" />
+          </TooltipProvider>
+        </ThemeProvider>
       </body>
     </html>
   );
