@@ -1,19 +1,16 @@
-import { Button } from "@/components/ui/button"
-
-export default function Page() {
+﻿export default function HomePage() {
   return (
-    <div className="flex min-h-svh p-6">
-      <div className="flex max-w-md min-w-0 flex-col gap-4 text-sm leading-loose">
-        <div>
-          <h1 className="font-medium">Project ready!</h1>
-          <p>You may now add components and start building.</p>
-          <p>We&apos;ve already added the button component for you.</p>
-          <Button className="mt-2">Button</Button>
-        </div>
-        <div className="font-mono text-xs text-muted-foreground">
-          (Press <kbd>d</kbd> to toggle dark mode)
-        </div>
+    // সিম্পল প্লেসহোল্ডার হোম পেজ
+    <main className="flex min-h-svh items-center justify-center px-6">
+      <div className="max-w-xl space-y-3 text-center">
+        <p className="text-sm font-medium tracking-wide text-gray-500">HaatNexus</p>
+        <h1 className="text-3xl font-semibold tracking-tight text-gray-900">
+          Buy and sell pre-owned goods with confidence
+        </h1>
+        <p className="text-base text-gray-600">
+          Marketplace setup is in progress. More features are coming soon.
+        </p>
       </div>
-    </div>
-  )
+    </main>
+  );
 }
