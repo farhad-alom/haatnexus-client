@@ -1,0 +1,1046 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HaatNexus — Design System Showcase</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'deep-teal': '#0F5C5C',
+        'warm-amber': '#D97706',
+        'amber-glow': '#FEF3C7',
+        'amber-ink': '#92400E',
+        'accent': '#D97706',
+        'on-accent': '#2A2A2A',
+        'accent-container': '#FEF3C7',
+        'on-accent-container': '#78350F',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'error': '#B91C1C',
+        'on-error': '#FFFFFF',
+        'error-container': '#FEE2E2',
+        'on-error-container': '#7F1D1D',
+        'info': '#0369A1',
+        'on-info': '#FFFFFF',
+        'info-container': '#E0F2FE',
+        'on-info-container': '#0C4A6E',
+        'light-primary': '#0F5C5C',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#D6EFEF',
+        'light-on-primary-container': '#063737',
+        'light-secondary': '#334155',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#E2E8F0',
+        'light-on-secondary-container': '#1E293B',
+        'light-background': '#FAF8F4',
+        'light-on-background': '#1E293B',
+        'light-surface': '#FAF8F4',
+        'light-surface-dim': '#EAE5DA',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F5F2EB',
+        'light-surface-container': '#EDE9DF',
+        'light-surface-container-high': '#E5E0D4',
+        'light-surface-container-highest': '#DDD7C9',
+        'light-on-surface': '#1E293B',
+        'light-surface-variant': '#E6E2D8',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#64748B',
+        'light-outline-variant': '#D5D0C5',
+        'light-inverse-surface': '#1E293B',
+        'light-inverse-on-surface': '#FAF8F4',
+        'light-inverse-primary': '#7DD3D3',
+        'dark-primary': '#7DD3D3',
+        'dark-on-primary': '#042F2E',
+        'dark-primary-container': '#134E4A',
+        'dark-on-primary-container': '#CCFBF1',
+        'dark-secondary': '#CBD5E1',
+        'dark-on-secondary': '#0F172A',
+        'dark-secondary-container': '#334155',
+        'dark-on-secondary-container': '#F1F5F9',
+        'dark-background': '#0F172A',
+        'dark-on-background': '#F1F5F9',
+        'dark-surface': '#0F172A',
+        'dark-surface-dim': '#0B1120',
+        'dark-surface-bright': '#1E293B',
+        'dark-surface-container-lowest': '#090E1A',
+        'dark-surface-container-low': '#162033',
+        'dark-surface-container': '#1E293B',
+        'dark-surface-container-high': '#273549',
+        'dark-surface-container-highest': '#334155',
+        'dark-on-surface': '#F1F5F9',
+        'dark-surface-variant': '#334155',
+        'dark-on-surface-variant': '#CBD5E1',
+        'dark-outline': '#94A3B8',
+        'dark-outline-variant': '#334155',
+        'dark-inverse-surface': '#F1F5F9',
+        'dark-inverse-on-surface': '#0F172A',
+        'dark-inverse-primary': '#0F5C5C',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'section-lg': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Display"', 'sans-serif'],
+        'headline': ['"Red Hat Display"', 'sans-serif'],
+        'title': ['"Radio Canada Big"', 'sans-serif'],
+        'body': ['"Radio Canada Big"', 'sans-serif'],
+        'label': ['"Radio Canada Big"', 'sans-serif'],
+        'caption': ['"Radio Canada Big"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'caption': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Radio+Canada+Big:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    dialog::backdrop { background: rgba(15, 23, 42, 0.45); }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Sticky Top Header -->
+  <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant">
+    <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-sm">
+        <!-- HaatNexus Brand Mark -->
+        <svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true" class="shrink-0">
+          <rect width="36" height="36" rx="10" fill="#0F5C5C"></rect>
+          <path d="M9 14.5L18 9L27 14.5V25.5C27 26.3284 26.3284 27 25.5 27H10.5C9.67157 27 9 26.3284 9 25.5V14.5Z" stroke="#FAF8F4" stroke-width="2" stroke-linejoin="round"></path>
+          <path d="M14 27V19.5H22V27" stroke="#FAF8F4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+          <circle cx="24" cy="12" r="3.5" fill="#D97706" stroke="#0F5C5C" stroke-width="1.5"></circle>
+        </svg>
+        <div class="flex flex-col">
+          <span class="font-headline text-headline-sm text-light-on-surface leading-none">Haat<span class="text-light-primary">Nexus</span></span>
+          <span class="font-caption text-caption text-light-on-surface-variant">Design System v1.0</span>
+        </div>
+      </div>
+
+      <nav aria-label="Showcase sections" class="hidden lg:flex items-center gap-gutter-md">
+        <a href="#brand" class="font-label text-label-md text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">Brand</a>
+        <a href="#colors" class="font-label text-label-md text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">Colors</a>
+        <a href="#typography" class="font-label text-label-md text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">Typography</a>
+        <a href="#controls" class="font-label text-label-md text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">Controls</a>
+        <a href="#cards" class="font-label text-label-md text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">Cards &amp; Table</a>
+        <a href="#badges" class="font-label text-label-md text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">Badges</a>
+        <a href="#overlays" class="font-label text-label-md text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">Overlays</a>
+        <a href="#states" class="font-label text-label-md text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">States</a>
+        <a href="#responsive" class="font-label text-label-md text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">Responsive</a>
+      </nav>
+
+      <div class="flex items-center gap-gutter-sm">
+        <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-sm">
+          <span class="material-symbols-outlined text-label-md" aria-hidden="true">verified_user</span>
+          WCAG AA Ready
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-gutter-md md:px-gutter-lg py-section flex flex-col gap-section-lg">
+
+    <!-- Hero Intro -->
+    <section class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-gutter-lg md:p-gutter-xl shadow-sm">
+      <div class="max-w-3xl flex flex-col gap-gutter-md">
+        <span class="inline-flex w-fit items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-accent-container text-on-accent-container font-label text-label-sm">
+          Community Marketplace UI Kit
+        </span>
+        <h1 class="font-display text-display-lg-mobile md:text-display-lg text-light-on-surface text-balance">
+          HaatNexus Design System
+        </h1>
+        <p class="font-body text-body-lg text-light-on-surface-variant text-pretty">
+          A warm, trustworthy, and approachable visual language built for buying and selling pre-owned goods. Deep teal anchors verified actions, warm amber highlights community trust, and soft off-white surfaces keep listings effortless to scan.
+        </p>
+      </div>
+    </section>
+
+    <!-- 1. Brand Logo Concept -->
+    <section id="brand" class="flex flex-col gap-gutter-lg">
+      <div class="flex flex-col gap-gutter-xs">
+        <h2 class="font-headline text-headline-lg text-light-on-surface">1. Brand Logo Concept</h2>
+        <p class="font-body text-body-md text-light-on-surface-variant">
+          The HaatNexus mark pairs a welcoming neighborhood market canopy with a warm amber trust node, symbolizing verified local exchange.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
+        <!-- Light Surface Lockup -->
+        <div class="bg-light-surface-container-lowest rounded-md border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md">
+          <span class="font-label text-label-sm text-light-on-surface-variant">Primary Lockup (Light)</span>
+          <div class="flex items-center gap-gutter-md py-gutter-md">
+            <svg width="48" height="48" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+              <rect width="36" height="36" rx="10" fill="#0F5C5C"></rect>
+              <path d="M9 14.5L18 9L27 14.5V25.5C27 26.3284 26.3284 27 25.5 27H10.5C9.67157 27 9 26.3284 9 25.5V14.5Z" stroke="#FAF8F4" stroke-width="2" stroke-linejoin="round"></path>
+              <path d="M14 27V19.5H22V27" stroke="#FAF8F4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+              <circle cx="24" cy="12" r="3.5" fill="#D97706" stroke="#0F5C5C" stroke-width="1.5"></circle>
+            </svg>
+            <div class="flex flex-col">
+              <span class="font-headline text-headline-md text-light-on-surface tracking-tight">Haat<span class="text-light-primary">Nexus</span></span>
+              <span class="font-caption text-caption text-light-on-surface-variant">Trusted Local Pre-Owned Goods</span>
+            </div>
+          </div>
+          <p class="font-caption text-caption text-light-on-surface-variant">Use in top navigation bars, auth screens, and receipts.</p>
+        </div>
+
+        <!-- Dark / Deep Teal Lockup -->
+        <div class="bg-light-primary rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md">
+          <span class="font-label text-label-sm text-light-primary-container">Inverted Lockup (Deep Teal)</span>
+          <div class="flex items-center gap-gutter-md py-gutter-md">
+            <svg width="48" height="48" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+              <rect width="36" height="36" rx="10" fill="#FAF8F4"></rect>
+              <path d="M9 14.5L18 9L27 14.5V25.5C27 26.3284 26.3284 27 25.5 27H10.5C9.67157 27 9 26.3284 9 25.5V14.5Z" stroke="#0F5C5C" stroke-width="2" stroke-linejoin="round"></path>
+              <path d="M14 27V19.5H22V27" stroke="#0F5C5C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+              <circle cx="24" cy="12" r="3.5" fill="#D97706" stroke="#FAF8F4" stroke-width="1.5"></circle>
+            </svg>
+            <div class="flex flex-col">
+              <span class="font-headline text-headline-md text-light-on-primary tracking-tight">HaatNexus</span>
+              <span class="font-caption text-caption text-light-primary-container">Verified Community Exchange</span>
+            </div>
+          </div>
+          <p class="font-caption text-caption text-light-primary-container">Use on footer banners, seller welcome cards, and promos.</p>
+        </div>
+
+        <!-- Compact App Icon -->
+        <div class="bg-light-surface-container-low rounded-md border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md">
+          <span class="font-label text-label-sm text-light-on-surface-variant">Compact Mark &amp; Favicon</span>
+          <div class="flex items-center gap-gutter-lg py-gutter-md">
+            <svg width="48" height="48" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+              <rect width="36" height="36" rx="10" fill="#0F5C5C"></rect>
+              <path d="M9 14.5L18 9L27 14.5V25.5C27 26.3284 26.3284 27 25.5 27H10.5C9.67157 27 9 26.3284 9 25.5V14.5Z" stroke="#FAF8F4" stroke-width="2" stroke-linejoin="round"></path>
+              <path d="M14 27V19.5H22V27" stroke="#FAF8F4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+              <circle cx="24" cy="12" r="3.5" fill="#D97706" stroke="#0F5C5C" stroke-width="1.5"></circle>
+            </svg>
+            <svg width="32" height="32" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+              <rect width="36" height="36" rx="10" fill="#0F5C5C"></rect>
+              <path d="M9 14.5L18 9L27 14.5V25.5C27 26.3284 26.3284 27 25.5 27H10.5C9.67157 27 9 26.3284 9 25.5V14.5Z" stroke="#FAF8F4" stroke-width="2" stroke-linejoin="round"></path>
+              <path d="M14 27V19.5H22V27" stroke="#FAF8F4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+              <circle cx="24" cy="12" r="3.5" fill="#D97706" stroke="#0F5C5C" stroke-width="1.5"></circle>
+            </svg>
+            <span class="font-mono text-mono-sm text-light-on-surface-variant">32px / 48px</span>
+          </div>
+          <p class="font-caption text-caption text-light-on-surface-variant">Use for mobile headers, AI assistant avatar, and favicons.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Color Tokens -->
+    <section id="colors" class="flex flex-col gap-gutter-lg">
+      <div class="flex flex-col gap-gutter-xs">
+        <h2 class="font-headline text-headline-lg text-light-on-surface">2. Color Tokens</h2>
+        <p class="font-body text-body-md text-light-on-surface-variant">
+          Every semantic color token is paired with a contrast-verified foreground role for WCAG AA legibility.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-gutter-md items-stretch">
+        <!-- Primary -->
+        <div class="bg-light-surface-container-lowest rounded-md border border-light-outline-variant overflow-hidden flex flex-col">
+          <div class="h-20 bg-light-primary flex items-end p-gutter-sm">
+            <span class="font-label text-label-sm text-light-on-primary">On Primary</span>
+          </div>
+          <div class="p-gutter-sm flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-light-on-surface">Primary (Deep Teal)</span>
+            <span class="font-mono text-mono-sm text-light-on-surface-variant">#0F5C5C</span>
+          </div>
+        </div>
+
+        <!-- Secondary -->
+        <div class="bg-light-surface-container-lowest rounded-md border border-light-outline-variant overflow-hidden flex flex-col">
+          <div class="h-20 bg-light-secondary flex items-end p-gutter-sm">
+            <span class="font-label text-label-sm text-light-on-secondary">On Secondary</span>
+          </div>
+          <div class="p-gutter-sm flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-light-on-surface">Secondary (Slate)</span>
+            <span class="font-mono text-mono-sm text-light-on-surface-variant">#334155</span>
+          </div>
+        </div>
+
+        <!-- Accent -->
+        <div class="bg-light-surface-container-lowest rounded-md border border-light-outline-variant overflow-hidden flex flex-col">
+          <div class="h-20 bg-accent flex items-end p-gutter-sm">
+            <span class="font-label text-label-sm text-on-accent">On Accent</span>
+          </div>
+          <div class="p-gutter-sm flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-light-on-surface">Accent (Warm Amber)</span>
+            <span class="font-mono text-mono-sm text-light-on-surface-variant">#D97706</span>
+          </div>
+        </div>
+
+        <!-- Background -->
+        <div class="bg-light-surface-container-lowest rounded-md border border-light-outline-variant overflow-hidden flex flex-col">
+          <div class="h-20 bg-light-background border-b border-light-outline-variant flex items-end p-gutter-sm">
+            <span class="font-label text-label-sm text-light-on-background">Warm Canvas</span>
+          </div>
+          <div class="p-gutter-sm flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-light-on-surface">Background</span>
+            <span class="font-mono text-mono-sm text-light-on-surface-variant">#FAF8F4</span>
+          </div>
+        </div>
+
+        <!-- Surface -->
+        <div class="bg-light-surface-container-lowest rounded-md border border-light-outline-variant overflow-hidden flex flex-col">
+          <div class="h-20 bg-light-surface-container-lowest border-b border-light-outline-variant flex items-end p-gutter-sm">
+            <span class="font-label text-label-sm text-light-on-surface">Card Surface</span>
+          </div>
+          <div class="p-gutter-sm flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-light-on-surface">Surface Lowest</span>
+            <span class="font-mono text-mono-sm text-light-on-surface-variant">#FFFFFF</span>
+          </div>
+        </div>
+
+        <!-- Text Primary -->
+        <div class="bg-light-surface-container-lowest rounded-md border border-light-outline-variant overflow-hidden flex flex-col">
+          <div class="h-20 bg-light-on-surface flex items-end p-gutter-sm">
+            <span class="font-label text-label-sm text-light-inverse-on-surface">Dark Slate</span>
+          </div>
+          <div class="p-gutter-sm flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-light-on-surface">Text Primary</span>
+            <span class="font-mono text-mono-sm text-light-on-surface-variant">#1E293B</span>
+          </div>
+        </div>
+
+        <!-- Border -->
+        <div class="bg-light-surface-container-lowest rounded-md border border-light-outline-variant overflow-hidden flex flex-col">
+          <div class="h-20 bg-light-outline-variant flex items-end p-gutter-sm">
+            <span class="font-label text-label-sm text-light-on-surface">Subtle Border</span>
+          </div>
+          <div class="p-gutter-sm flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-light-on-surface">Border</span>
+            <span class="font-mono text-mono-sm text-light-on-surface-variant">#D5D0C5</span>
+          </div>
+        </div>
+
+        <!-- Success -->
+        <div class="bg-light-surface-container-lowest rounded-md border border-light-outline-variant overflow-hidden flex flex-col">
+          <div class="h-20 bg-success flex items-end p-gutter-sm">
+            <span class="font-label text-label-sm text-on-success">Approved / Paid</span>
+          </div>
+          <div class="p-gutter-sm flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-light-on-surface">Success</span>
+            <span class="font-mono text-mono-sm text-light-on-surface-variant">#15803D</span>
+          </div>
+        </div>
+
+        <!-- Warning -->
+        <div class="bg-light-surface-container-lowest rounded-md border border-light-outline-variant overflow-hidden flex flex-col">
+          <div class="h-20 bg-warning flex items-end p-gutter-sm">
+            <span class="font-label text-label-sm text-on-warning">Pending Review</span>
+          </div>
+          <div class="p-gutter-sm flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-light-on-surface">Warning</span>
+            <span class="font-mono text-mono-sm text-light-on-surface-variant">#B45309</span>
+          </div>
+        </div>
+
+        <!-- Error -->
+        <div class="bg-light-surface-container-lowest rounded-md border border-light-outline-variant overflow-hidden flex flex-col">
+          <div class="h-20 bg-error flex items-end p-gutter-sm">
+            <span class="font-label text-label-sm text-on-error">Rejected / Failed</span>
+          </div>
+          <div class="p-gutter-sm flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-light-on-surface">Error</span>
+            <span class="font-mono text-mono-sm text-light-on-surface-variant">#B91C1C</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Typography Scale -->
+    <section id="typography" class="flex flex-col gap-gutter-lg">
+      <div class="flex flex-col gap-gutter-xs">
+        <h2 class="font-headline text-headline-lg text-light-on-surface">3. Typography Scale</h2>
+        <p class="font-body text-body-md text-light-on-surface-variant">
+          Clean geometric headings in <strong>Red Hat Display</strong>, legible UI copy in <strong>Radio Canada Big</strong>, and tabular codes in <strong>Spline Sans Mono</strong>.
+        </p>
+      </div>
+
+      <div class="bg-light-surface-container-lowest rounded-md border border-light-outline-variant divide-y divide-light-outline-variant">
+        <div class="p-gutter-md md:p-gutter-lg grid grid-cols-1 md:grid-cols-4 gap-gutter-md items-center">
+          <div class="flex flex-col">
+            <span class="font-mono text-mono-sm text-light-primary">display-lg</span>
+            <span class="font-caption text-caption text-light-on-surface-variant">Red Hat Display · 44px / 700</span>
+          </div>
+          <p class="md:col-span-3 font-display text-display-lg-mobile md:text-display-lg text-light-on-surface">Buy &amp; sell locally with confidence</p>
+        </div>
+
+        <div class="p-gutter-md md:p-gutter-lg grid grid-cols-1 md:grid-cols-4 gap-gutter-md items-center">
+          <div class="flex flex-col">
+            <span class="font-mono text-mono-sm text-light-primary">headline-lg</span>
+            <span class="font-caption text-caption text-light-on-surface-variant">Red Hat Display · 32px / 700</span>
+          </div>
+          <p class="md:col-span-3 font-headline text-headline-lg text-light-on-surface">Featured Community Listings</p>
+        </div>
+
+        <div class="p-gutter-md md:p-gutter-lg grid grid-cols-1 md:grid-cols-4 gap-gutter-md items-center">
+          <div class="flex flex-col">
+            <span class="font-mono text-mono-sm text-light-primary">headline-md</span>
+            <span class="font-caption text-caption text-light-on-surface-variant">Red Hat Display · 24px / 700</span>
+          </div>
+          <p class="md:col-span-3 font-headline text-headline-md text-light-on-surface">Verified Electronics &amp; Cameras</p>
+        </div>
+
+        <div class="p-gutter-md md:p-gutter-lg grid grid-cols-1 md:grid-cols-4 gap-gutter-md items-center">
+          <div class="flex flex-col">
+            <span class="font-mono text-mono-sm text-light-primary">body-lg / body-md</span>
+            <span class="font-caption text-caption text-light-on-surface-variant">Radio Canada Big · 16px / 14px</span>
+          </div>
+          <p class="md:col-span-3 font-body text-body-lg text-light-on-surface-variant max-w-prose">
+            Every seller on HaatNexus is reviewed by our moderation team before listing, and payments are protected until your item arrives safely.
+          </p>
+        </div>
+
+        <div class="p-gutter-md md:p-gutter-lg grid grid-cols-1 md:grid-cols-4 gap-gutter-md items-center">
+          <div class="flex flex-col">
+            <span class="font-mono text-mono-sm text-light-primary">label-lg / caption</span>
+            <span class="font-caption text-caption text-light-on-surface-variant">Radio Canada Big · 14px / 12px</span>
+          </div>
+          <div class="md:col-span-3 flex flex-wrap items-center gap-gutter-lg">
+            <span class="font-label text-label-lg text-light-on-surface">Primary Action Label</span>
+            <span class="font-caption text-caption text-light-on-surface-variant">Posted 2 hours ago · Dhanmondi, Dhaka</span>
+            <span class="font-mono text-mono-sm text-light-primary tabular-nums">TXN-904821</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 & 5. Buttons and Form Controls -->
+    <section id="controls" class="flex flex-col gap-gutter-lg">
+      <div class="flex flex-col gap-gutter-xs">
+        <h2 class="font-headline text-headline-lg text-light-on-surface">4 &amp; 5. Buttons &amp; Form Controls</h2>
+        <p class="font-body text-body-md text-light-on-surface-variant">
+          Consistent button hierarchy and accessible form inputs designed for first-time sellers and fast marketplace filtering.
+        </p>
+      </div>
+
+      <!-- Buttons -->
+      <div class="bg-light-surface-container-lowest rounded-md border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+        <h3 class="font-headline text-headline-sm text-light-on-surface">Button Variants</h3>
+        <div class="flex flex-wrap items-end gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-light-on-surface-variant">Primary</span>
+            <!-- COMPONENT: button-primary -->
+            <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">Start Selling</span>
+            </button>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-light-on-surface-variant">Secondary</span>
+            <!-- COMPONENT: button-secondary -->
+            <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-primary-container text-light-on-primary-container font-label text-label-lg hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">Explore Listings</span>
+            </button>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-light-on-surface-variant">Outline</span>
+            <!-- COMPONENT: button-outline -->
+            <button data-component-id="button-outline" data-component-type="button" data-component-variant="outline" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded border border-light-outline bg-light-surface-container-lowest text-light-on-surface font-label text-label-lg hover:bg-light-surface-container-low focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">Save to Wishlist</span>
+            </button>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-light-on-surface-variant">Ghost</span>
+            <!-- COMPONENT: button-tertiary -->
+            <button data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-primary font-label text-label-lg hover:bg-light-primary-container/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">View Details</span>
+            </button>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-light-on-surface-variant">Destructive</span>
+            <!-- COMPONENT: button-destructive -->
+            <button data-component-id="button-destructive" data-component-type="button" data-component-variant="destructive" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-error text-on-error font-label text-label-lg hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-error transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">Delete Listing</span>
+            </button>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-light-on-surface-variant">Disabled</span>
+            <!-- COMPONENT: button-primary-disabled -->
+            <button data-component-id="button-primary-disabled" data-component-type="button" data-component-variant="primary" type="button" disabled class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-surface-container text-light-on-surface-variant opacity-60 cursor-not-allowed font-label text-label-lg">
+              <span data-design-text-token="label-lg">Pending Approval</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Form Controls -->
+      <div class="bg-light-surface-container-lowest rounded-md border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-lg">
+        <h3 class="font-headline text-headline-sm text-light-on-surface">Form Controls</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg">
+          <!-- Text Input -->
+          <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Product title</span>
+            <input type="text" placeholder="e.g. Fujifilm X-T20 Mirrorless" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+            <span data-design-text-token="caption" class="font-caption text-caption text-light-on-surface-variant">Clear titles get 2x more buyer inquiries.</span>
+          </label>
+
+          <!-- Search Field -->
+          <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Search marketplace</span>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined absolute left-gutter-md text-light-on-surface-variant text-title-md pointer-events-none" aria-hidden="true">search</span>
+              <input type="search" placeholder="Search bikes, cameras, desks..." class="w-full rounded-full border border-light-outline-variant bg-light-surface-container-low pl-gutter-xl pr-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:bg-light-surface-container-lowest focus:ring-1 focus:ring-light-primary">
+            </div>
+            <span data-design-text-token="caption" class="font-caption text-caption text-light-on-surface-variant">Search by item name, category, or city.</span>
+          </label>
+
+          <!-- Select -->
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-light-on-surface">Item condition</span>
+            <select class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+              <option>Like New (Barely used)</option>
+              <option>Used — Good condition</option>
+              <option>Refurbished</option>
+              <option>Brand New (Unopened)</option>
+            </select>
+            <span class="font-caption text-caption text-light-on-surface-variant">Be honest about wear to build trust.</span>
+          </label>
+
+          <!-- Textarea -->
+          <label class="flex flex-col gap-gutter-xs md:col-span-2">
+            <span class="font-label text-label-md text-light-on-surface">Description</span>
+            <textarea rows="3" placeholder="Describe age, included accessories, and any minor scratches..." class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary"></textarea>
+          </label>
+
+          <!-- Checkbox & Switch -->
+          <div class="flex flex-col justify-center gap-gutter-md">
+            <label class="inline-flex items-center gap-gutter-sm cursor-pointer">
+              <input type="checkbox" checked class="w-4 h-4 rounded-sm border-light-outline text-light-primary focus:ring-light-primary">
+              <span class="font-body text-body-md text-light-on-surface">Include local pickup option</span>
+            </label>
+
+            <label class="inline-flex items-center justify-between gap-gutter-md cursor-pointer">
+              <span class="font-body text-body-md text-light-on-surface">Notify me on price drops</span>
+              <span class="relative inline-flex items-center">
+                <input type="checkbox" checked class="sr-only peer">
+                <span class="w-11 h-6 bg-light-surface-container-high rounded-full peer peer-checked:bg-light-primary transition-colors duration-state-change"></span>
+                <span class="absolute left-1 top-1 w-4 h-4 bg-light-surface-container-lowest rounded-full transition-transform duration-state-change peer-checked:translate-x-5 shadow-sm"></span>
+              </span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Product Card, Category Card, Seller Card, Statistic Card, and Dashboard Table -->
+    <section id="cards" class="flex flex-col gap-gutter-lg">
+      <div class="flex flex-col gap-gutter-xs">
+        <h2 class="font-headline text-headline-lg text-light-on-surface">6. Marketplace Cards &amp; Dashboard Table</h2>
+        <p class="font-body text-body-md text-light-on-surface-variant">
+          Equal-height card patterns and structured tables shared across public browsing and buyer, seller, and admin dashboards.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch">
+        <!-- Product Card -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="flex flex-col justify-between bg-light-surface-container-lowest rounded-md border border-light-outline-variant overflow-hidden shadow-sm hover:border-light-primary transition-colors duration-state-change">
+          <div>
+            <div class="relative aspect-[4/3] bg-light-surface-container-low overflow-hidden">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDwyfkhAgiMLl5oLiOWv3kldGTmrnHvpsr_m6uS1xnB9RipwvPoDAjLCMTWo_kFG9As6zdJB0qOefh3hEL4GKTM9QgkgnVYLJjS2kuT_glghB-T7o3BCzljHhUvzJi1qEQ5RTxg5h2Lf6tKmHl5OwuXWtY7C110pC77VG_6Nrmts3obCmn_JZb39y0K6Gn9egWeL9fkEdURyZYYP61IgybfjJcIMWJd59m3FsKs8fqVPwsiIAIauiBv" alt="Pre-owned Fujifilm X-T20 mirrorless camera on wooden table" class="w-full h-full object-cover">
+              <span class="absolute top-gutter-sm left-gutter-sm px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-lowest text-light-on-surface font-label text-label-sm shadow-sm">
+                Like New
+              </span>
+            </div>
+            <div class="p-gutter-md flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary">Electronics</span>
+                <span data-design-text-token="caption" class="font-caption text-caption text-light-on-surface-variant">Dhanmondi, Dhaka</span>
+              </div>
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Fujifilm X-T20 Mirrorless Body</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Clean sensor, 8,400 shutter count, original box and charger included.</p>
+            </div>
+          </div>
+          <footer class="px-gutter-md py-gutter-sm border-t border-light-outline-variant flex items-center justify-between gap-gutter-sm">
+            <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-primary tabular-nums">$385.00</span>
+            <button type="button" class="px-gutter-md py-gutter-xs rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:opacity-90">
+              <span data-design-text-token="label-lg">View Details</span>
+            </button>
+          </footer>
+        </article>
+
+        <!-- Category Card & Seller Card stacked column -->
+        <div class="flex flex-col gap-gutter-lg justify-between">
+          <!-- Category Card -->
+          <a href="#category-electronics" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="flex items-center justify-between gap-gutter-md bg-light-surface-container-lowest rounded-md border border-light-outline-variant p-gutter-md hover:border-light-primary transition-colors duration-state-change">
+            <div class="flex items-center gap-gutter-md">
+              <div class="flex items-center justify-center p-gutter-md rounded bg-light-primary-container text-light-on-primary-container">
+                <span class="material-symbols-outlined text-headline-md" aria-hidden="true">devices</span>
+              </div>
+              <div class="flex flex-col">
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Electronics &amp; Audio</h3>
+                <p data-design-text-token="caption" class="font-caption text-caption text-light-on-surface-variant tabular-nums">342 verified listings</p>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-light-on-surface-variant" aria-hidden="true">arrow_forward</span>
+          </a>
+
+          <!-- Seller Card -->
+          <article class="bg-light-surface-container-lowest rounded-md border border-light-outline-variant p-gutter-md flex flex-col gap-gutter-md shadow-sm">
+            <div class="flex items-center gap-gutter-md">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBg3FrcFPKEaqIrtQCEG_BEzPM2DaKWqO_5H0yGtUSxRfYIFUrjP37Q8Gaf6i2HDF88PNztpQfRYcHG_Vj7_lrPcyijkkKf3GR6G1xSfBCR_Q6c3TeVIu2hYs5aLh-CBeKyuXTBRtG1DxrRyoQ_lJKClQnUbV6ez9joZXx0VJyHSKXWdZYFHoJuD8J1SnHFrmtHSJOx2SHNZtC9qgRUwEjeEpF6cToxJtSngoyhZtEHv7Kt5Ckxag" alt="Portrait of verified seller Tariq Hasan" class="w-12 h-12 rounded-full object-cover border border-light-outline-variant">
+              <div class="flex flex-col">
+                <div class="flex items-center gap-gutter-xs">
+                  <h3 class="font-title text-title-md text-light-on-surface">Tariq Hasan</h3>
+                  <span class="material-symbols-outlined text-light-primary text-title-md" aria-label="Verified Seller" style="font-variation-settings: &#39;FILL&#39; 1;">verified</span>
+                </div>
+                <span class="font-caption text-caption text-light-on-surface-variant">Dhaka · Member since 2024</span>
+              </div>
+            </div>
+            <div class="flex items-center justify-between pt-gutter-sm border-t border-light-outline-variant">
+              <div class="flex items-center gap-gutter-xs">
+                <span class="material-symbols-outlined text-warm-amber text-title-md" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+                <span class="font-label text-label-md text-light-on-surface tabular-nums">4.9</span>
+                <span class="font-caption text-caption text-light-on-surface-variant">(42 reviews)</span>
+              </div>
+              <span class="font-label text-label-sm text-light-primary tabular-nums">18 items sold</span>
+            </div>
+          </article>
+        </div>
+
+        <!-- Statistic Cards Column -->
+        <div class="flex flex-col gap-gutter-lg justify-between">
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="flex-1 flex flex-col justify-between bg-light-surface-container-lowest rounded-md border border-light-outline-variant p-gutter-lg shadow-sm">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <h3 data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Monthly Seller Revenue</h3>
+              <span class="material-symbols-outlined text-light-primary text-headline-sm" aria-hidden="true">payments</span>
+            </header>
+            <div>
+              <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface tabular-nums">$2,480.00</p>
+              <p data-design-text-token="caption" class="font-caption text-caption text-success mt-gutter-xs">+18.4% vs last 30 days</p>
+            </div>
+          </article>
+
+          <article class="flex-1 flex flex-col justify-between bg-light-surface-container-lowest rounded-md border border-light-outline-variant p-gutter-lg shadow-sm">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <h3 class="font-label text-label-md text-light-on-surface-variant">Pending Listing Approvals</h3>
+              <span class="material-symbols-outlined text-warm-amber text-headline-sm" aria-hidden="true">pending_actions</span>
+            </header>
+            <div>
+              <p class="font-headline text-headline-lg text-light-on-surface tabular-nums">14</p>
+              <p class="font-caption text-caption text-light-on-surface-variant mt-gutter-xs">Average review time: 2 hours</p>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <!-- Dashboard Table -->
+      <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="w-full overflow-x-auto rounded-md border border-light-outline-variant bg-light-surface-container-lowest">
+        <table class="w-full text-left border-collapse">
+          <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+            <tr>
+              <th scope="col" class="px-gutter-md py-gutter-sm"><span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Order ID</span></th>
+              <th scope="col" class="px-gutter-md py-gutter-sm"><span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Listing</span></th>
+              <th scope="col" class="px-gutter-md py-gutter-sm"><span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Buyer</span></th>
+              <th scope="col" class="px-gutter-md py-gutter-sm"><span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Amount</span></th>
+              <th scope="col" class="px-gutter-md py-gutter-sm"><span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Payment</span></th>
+              <th scope="col" class="px-gutter-md py-gutter-sm"><span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Order Status</span></th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-light-outline-variant">
+            <tr class="hover:bg-light-surface-container-low/60 transition-colors duration-state-change">
+              <td class="px-gutter-md py-gutter-md"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface tabular-nums">#HN-4092</span></td>
+              <td class="px-gutter-md py-gutter-md"><span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Keychron K2 Mechanical Keyboard</span></td>
+              <td class="px-gutter-md py-gutter-md"><span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Nadia Rahman</span></td>
+              <td class="px-gutter-md py-gutter-md"><span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface tabular-nums">$68.00</span></td>
+              <td class="px-gutter-md py-gutter-md"><span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm">Paid</span></td>
+              <td class="px-gutter-md py-gutter-md"><span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-sm">Active</span></td>
+            </tr>
+            <tr class="hover:bg-light-surface-container-low/60 transition-colors duration-state-change">
+              <td class="px-gutter-md py-gutter-md"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface tabular-nums">#HN-4091</span></td>
+              <td class="px-gutter-md py-gutter-md"><span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Solid Teak Study Desk</span></td>
+              <td class="px-gutter-md py-gutter-md"><span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Arif Chowdhury</span></td>
+              <td class="px-gutter-md py-gutter-md"><span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface tabular-nums">$145.00</span></td>
+              <td class="px-gutter-md py-gutter-md"><span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-info-container text-on-info-container font-label text-label-sm">Refunded</span></td>
+              <td class="px-gutter-md py-gutter-md"><span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">Pending</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 7. Status Badges -->
+    <section id="badges" class="flex flex-col gap-gutter-lg">
+      <div class="flex flex-col gap-gutter-xs">
+        <h2 class="font-headline text-headline-lg text-light-on-surface">7. Status Badges</h2>
+        <p class="font-body text-body-md text-light-on-surface-variant">
+          Complete set of listing, seller verification, order, and payment status badges.
+        </p>
+      </div>
+
+      <div class="bg-light-surface-container-lowest rounded-md border border-light-outline-variant p-gutter-lg flex flex-wrap items-center gap-gutter-md">
+        <span data-component-id="badge-status-pending" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-warning-container text-on-warning-container">
+          <span class="material-symbols-outlined text-label-md" aria-hidden="true">schedule</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Pending</span>
+        </span>
+        <span data-component-id="badge-status-active" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-primary-container text-light-on-primary-container">
+          <span class="material-symbols-outlined text-label-md" aria-hidden="true">bolt</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Active</span>
+        </span>
+        <span data-component-id="badge-status-approved" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-success-container text-on-success-container">
+          <span class="material-symbols-outlined text-label-md" aria-hidden="true">check_circle</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Approved</span>
+        </span>
+        <span data-component-id="badge-status-rejected" data-component-type="badge" data-component-variant="error" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-error-container text-on-error-container">
+          <span class="material-symbols-outlined text-label-md" aria-hidden="true">cancel</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Rejected</span>
+        </span>
+        <span data-component-id="badge-status-sold" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container">
+          <span class="material-symbols-outlined text-label-md" aria-hidden="true">sell</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Sold</span>
+        </span>
+        <span data-component-id="badge-status-paid" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-success-container text-on-success-container">
+          <span class="material-symbols-outlined text-label-md" aria-hidden="true">payments</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Paid</span>
+        </span>
+        <span data-component-id="badge-status-failed" data-component-type="badge" data-component-variant="error" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-error-container text-on-error-container">
+          <span class="material-symbols-outlined text-label-md" aria-hidden="true">error</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Failed</span>
+        </span>
+        <span data-component-id="badge-status-refunded" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-info-container text-on-info-container">
+          <span class="material-symbols-outlined text-label-md" aria-hidden="true">undo</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Refunded</span>
+        </span>
+      </div>
+    </section>
+
+    <!-- 8. Dialog, Alert Dialog, Dropdown, Tabs, Tooltip, Pagination, and Toast -->
+    <section id="overlays" class="flex flex-col gap-gutter-lg">
+      <div class="flex flex-col gap-gutter-xs">
+        <h2 class="font-headline text-headline-lg text-light-on-surface">8. Overlays, Navigation &amp; Feedback</h2>
+        <p class="font-body text-body-md text-light-on-surface-variant">
+          Interactive dialogs, dropdown menus, tabbed views, tooltips, pagination, and toast notifications.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-lg items-stretch">
+        <!-- Standard Dialog Specimen + Trigger -->
+        <div class="bg-light-surface-container-lowest rounded-md border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-label-md text-light-on-surface-variant">Standard Dialog</span>
+            <button type="button" onclick="document.getElementById(&#39;live-standard-dialog&#39;).showModal()" class="px-gutter-md py-gutter-xs rounded bg-light-primary-container text-light-on-primary-container font-label text-label-md">Open Live Dialog</button>
+          </div>
+          <div class="rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-md">
+            <div class="flex items-start justify-between gap-gutter-md mb-gutter-sm">
+              <div>
+                <h3 class="font-headline text-headline-sm text-light-on-surface">Approve Seller Application</h3>
+                <p class="font-caption text-caption text-light-on-surface-variant">NID and storefront details verified.</p>
+              </div>
+              <span class="material-symbols-outlined text-light-on-surface-variant" aria-hidden="true">close</span>
+            </div>
+            <p class="font-body text-body-md text-light-on-surface-variant mb-gutter-md">Approving this seller grants immediate access to create listings and receive payouts.</p>
+            <div class="flex justify-end gap-gutter-sm">
+              <button type="button" class="px-gutter-md py-gutter-xs rounded border border-light-outline-variant font-label text-label-lg text-light-on-surface">Cancel</button>
+              <button type="button" class="px-gutter-md py-gutter-xs rounded bg-light-primary text-light-on-primary font-label text-label-lg">Approve Seller</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Alert Dialog Specimen + Trigger -->
+        <div class="bg-light-surface-container-lowest rounded-md border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-label-md text-light-on-surface-variant">Alert Dialog (Destructive)</span>
+            <button type="button" onclick="document.getElementById(&#39;live-alert-dialog&#39;).showModal()" class="px-gutter-md py-gutter-xs rounded bg-error-container text-on-error-container font-label text-label-md">Open Alert Dialog</button>
+          </div>
+          <div class="rounded-lg border border-error/30 bg-light-surface-container-lowest p-gutter-lg shadow-md">
+            <h3 class="font-headline text-headline-sm text-light-on-surface mb-gutter-xs">Cancel this order?</h3>
+            <p class="font-body text-body-md text-light-on-surface-variant mb-gutter-md">Cancelling releases the item back to the marketplace and triggers an automatic refund.</p>
+            <div class="flex justify-end gap-gutter-sm">
+              <span class="px-gutter-md py-gutter-xs rounded border border-light-outline-variant font-label text-label-lg text-light-on-surface">Keep Order</span>
+              <span class="px-gutter-md py-gutter-xs rounded bg-error text-on-error font-label text-label-lg">Cancel &amp; Refund</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabs + Tooltip + Dropdown -->
+        <div class="bg-light-surface-container-lowest rounded-md border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-lg">
+          <!-- Interactive Tabs -->
+          <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal">
+            <div role="tablist" aria-label="Showcase tabs" class="flex items-center gap-gutter-lg border-b border-light-outline-variant">
+              <button type="button" role="tab" aria-selected="true" onclick="switchDemoTab(this, &#39;demo-panel-1&#39;)" class="demo-tab pb-gutter-sm border-b-2 border-light-primary text-light-primary font-label text-label-lg">Active (12)</button>
+              <button type="button" role="tab" aria-selected="false" onclick="switchDemoTab(this, &#39;demo-panel-2&#39;)" class="demo-tab pb-gutter-sm border-b-2 border-transparent text-light-on-surface-variant font-label text-label-lg">Pending (3)</button>
+              <button type="button" role="tab" aria-selected="false" onclick="switchDemoTab(this, &#39;demo-panel-3&#39;)" class="demo-tab pb-gutter-sm border-b-2 border-transparent text-light-on-surface-variant font-label text-label-lg">Sold (8)</button>
+            </div>
+            <div id="demo-panel-1" role="tabpanel" class="demo-panel pt-gutter-md font-body text-body-md text-light-on-surface-variant">Showing approved listings currently visible to community buyers.</div>
+            <div id="demo-panel-2" role="tabpanel" hidden class="demo-panel pt-gutter-md font-body text-body-md text-light-on-surface-variant">3 listings are awaiting admin moderation review.</div>
+            <div id="demo-panel-3" role="tabpanel" hidden class="demo-panel pt-gutter-md font-body text-body-md text-light-on-surface-variant">8 completed orders with verified buyer payouts.</div>
+          </div>
+
+          <!-- Dropdown & Tooltip Row -->
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-md border-t border-light-outline-variant">
+            <!-- Dropdown -->
+            <div class="relative">
+              <button type="button" onclick="document.getElementById(&#39;demo-dropdown&#39;).toggleAttribute(&#39;hidden&#39;)" class="inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-low font-label text-label-md text-light-on-surface">
+                <span>Account Menu</span>
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">expand_more</span>
+              </button>
+              <div id="demo-dropdown" class="mt-gutter-xs w-48 rounded-md border border-light-outline-variant bg-light-surface-container-lowest shadow-md py-gutter-xs">
+                <a href="#dashboard" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-xs font-body text-body-md text-light-on-surface hover:bg-light-surface-container-low">Dashboard</a>
+                <a href="#orders" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-xs font-body text-body-md text-light-on-surface hover:bg-light-surface-container-low">My Orders</a>
+                <a href="#logout" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-xs font-body text-body-md text-error hover:bg-error-container/40">Logout</a>
+              </div>
+            </div>
+
+            <!-- Tooltip -->
+            <div class="relative group inline-flex items-center gap-gutter-xs">
+              <span class="font-label text-label-md text-light-on-surface">Buyer Protection</span>
+              <button type="button" aria-label="Buyer protection details" class="text-light-primary">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">info</span>
+              </button>
+              <div role="tooltip" class="px-gutter-sm py-gutter-xs rounded bg-light-inverse-surface text-light-inverse-on-surface font-caption text-caption shadow-sm">
+                Funds held until delivery is confirmed
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pagination & Toasts -->
+        <div class="bg-light-surface-container-lowest rounded-md border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-sm">
+            <span class="font-label text-label-md text-light-on-surface-variant">Pagination</span>
+            <nav aria-label="Pagination" class="flex items-center gap-gutter-xs">
+              <button type="button" class="px-gutter-sm py-gutter-xs rounded border border-light-outline-variant font-label text-label-md text-light-on-surface-variant hover:bg-light-surface-container-low">Prev</button>
+              <button type="button" aria-current="page" class="px-gutter-md py-gutter-xs rounded bg-light-primary text-light-on-primary font-label text-label-md tabular-nums">1</button>
+              <button type="button" class="px-gutter-md py-gutter-xs rounded border border-light-outline-variant font-label text-label-md text-light-on-surface hover:bg-light-surface-container-low tabular-nums">2</button>
+              <button type="button" class="px-gutter-md py-gutter-xs rounded border border-light-outline-variant font-label text-label-md text-light-on-surface hover:bg-light-surface-container-low tabular-nums">3</button>
+              <button type="button" class="px-gutter-sm py-gutter-xs rounded border border-light-outline-variant font-label text-label-md text-light-on-surface hover:bg-light-surface-container-low">Next</button>
+            </nav>
+          </div>
+
+          <div class="flex flex-col gap-gutter-sm">
+            <span class="font-label text-label-md text-light-on-surface-variant">Toast Notifications</span>
+            <div role="status" aria-live="polite" data-component-id="toast-success" data-component-type="toast" data-component-variant="success" class="flex items-center justify-between gap-gutter-md px-gutter-md py-gutter-sm rounded-md border border-success/30 bg-success-container text-on-success-container">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-title-md text-success" aria-hidden="true">check_circle</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md">Listing submitted for admin review.</span>
+              </div>
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+            </div>
+            <div role="alert" data-component-id="toast-error" data-component-type="toast" data-component-variant="error" class="flex items-center justify-between gap-gutter-md px-gutter-md py-gutter-sm rounded-md border border-error/30 bg-error-container text-on-error-container">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-title-md text-error" aria-hidden="true">error</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md">Payment verification failed. Please retry.</span>
+              </div>
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. Loading Skeleton, Empty State, Error State, and Success State -->
+    <section id="states" class="flex flex-col gap-gutter-lg">
+      <div class="flex flex-col gap-gutter-xs">
+        <h2 class="font-headline text-headline-lg text-light-on-surface">9. System &amp; Feedback States</h2>
+        <p class="font-body text-body-md text-light-on-surface-variant">
+          Every asynchronous view provides clear skeleton placeholders, helpful empty states, and actionable recovery.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter-md items-stretch">
+        <!-- Loading Skeleton -->
+        <div class="bg-light-surface-container-lowest rounded-md border border-light-outline-variant p-gutter-md flex flex-col gap-gutter-md" aria-busy="true">
+          <span class="font-label text-label-sm text-light-on-surface-variant">Loading Skeleton</span>
+          <div class="aspect-[4/3] rounded bg-light-surface-container animate-pulse"></div>
+          <div class="h-4 w-3/4 rounded bg-light-surface-container animate-pulse"></div>
+          <div class="h-4 w-1/2 rounded bg-light-surface-container animate-pulse"></div>
+          <div class="h-8 w-full rounded bg-light-surface-container-low animate-pulse"></div>
+        </div>
+
+        <!-- Empty State -->
+        <div class="bg-light-surface-container-lowest rounded-md border border-light-outline-variant p-gutter-lg flex flex-col items-center justify-center text-center gap-gutter-sm">
+          <div class="p-gutter-md rounded-full bg-light-surface-container-low text-light-primary">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">inventory_2</span>
+          </div>
+          <h3 class="font-headline text-headline-sm text-light-on-surface">No listings found</h3>
+          <p class="font-body text-body-md text-light-on-surface-variant">Try adjusting your price range or clearing category filters.</p>
+          <button type="button" class="mt-gutter-xs px-gutter-md py-gutter-xs rounded border border-light-outline-variant font-label text-label-md text-light-on-surface">Clear Filters</button>
+        </div>
+
+        <!-- Error State -->
+        <div class="bg-light-surface-container-lowest rounded-md border border-error/30 p-gutter-lg flex flex-col items-center justify-center text-center gap-gutter-sm">
+          <div class="p-gutter-md rounded-full bg-error-container text-on-error-container">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">cloud_off</span>
+          </div>
+          <h3 class="font-headline text-headline-sm text-light-on-surface">Could not load feed</h3>
+          <p class="font-body text-body-md text-light-on-surface-variant">A temporary network error interrupted the marketplace request.</p>
+          <button type="button" class="mt-gutter-xs px-gutter-md py-gutter-xs rounded bg-error text-on-error font-label text-label-md">Retry Connection</button>
+        </div>
+
+        <!-- Success State -->
+        <div class="bg-light-surface-container-lowest rounded-md border border-success/30 p-gutter-lg flex flex-col items-center justify-center text-center gap-gutter-sm">
+          <div class="p-gutter-md rounded-full bg-success-container text-on-success-container">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">task_alt</span>
+          </div>
+          <h3 class="font-headline text-headline-sm text-light-on-surface">Order Confirmed</h3>
+          <p class="font-body text-body-md text-light-on-surface-variant">Your payment is verified. The seller has been notified to ship.</p>
+          <button type="button" class="mt-gutter-xs px-gutter-md py-gutter-xs rounded bg-light-primary text-light-on-primary font-label text-label-md">Track Order</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. Desktop and Mobile Component Examples -->
+    <section id="responsive" class="flex flex-col gap-gutter-lg">
+      <div class="flex flex-col gap-gutter-xs">
+        <h2 class="font-headline text-headline-lg text-light-on-surface">10. Desktop &amp; Mobile Component Examples</h2>
+        <p class="font-body text-body-md text-light-on-surface-variant">
+          Responsive shell adaptation: full horizontal navigation and search on desktop, streamlined mobile header and touch-friendly cards on 390px viewports.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-gutter-lg items-start">
+        <!-- Desktop Shell Specimen -->
+        <div class="lg:col-span-2 bg-light-surface-container-low rounded-lg border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+          <span class="font-label text-label-sm text-light-on-surface-variant">Desktop Navigation &amp; Search Bar (1280px)</span>
+          <div class="bg-light-surface-container-lowest rounded-md border border-light-outline-variant px-gutter-md py-gutter-sm flex flex-wrap items-center justify-between gap-gutter-md">
+            <span class="font-headline text-title-md text-light-on-surface">Haat<span class="text-light-primary">Nexus</span></span>
+            <div class="flex-1 min-w-0 max-w-xs relative flex items-center">
+              <span class="material-symbols-outlined absolute left-gutter-sm text-light-on-surface-variant text-title-md" aria-hidden="true">search</span>
+              <input type="search" placeholder="Search pre-owned goods..." class="w-full rounded-full border border-light-outline-variant bg-light-surface-container-low pl-gutter-xl pr-gutter-sm py-gutter-xs font-body text-body-md">
+            </div>
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <span class="font-label text-label-md text-light-on-surface-variant">Browse</span>
+              <span class="font-label text-label-md text-light-on-surface-variant">Categories</span>
+              <button type="button" class="px-gutter-md py-gutter-xs rounded bg-light-primary text-light-on-primary font-label text-label-md">Start Selling</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mobile Specimen (390px) -->
+        <div class="bg-light-surface-container-low rounded-lg border border-light-outline-variant p-gutter-lg flex flex-col items-center gap-gutter-md">
+          <span class="font-label text-label-sm text-light-on-surface-variant self-start">Mobile Viewport (390px)</span>
+          <div class="w-full max-w-xs bg-light-background rounded-xl border border-light-outline-variant overflow-hidden shadow-md">
+            <div class="bg-light-surface-container-lowest px-gutter-md py-gutter-sm border-b border-light-outline-variant flex items-center justify-between">
+              <span class="font-headline text-title-md text-light-on-surface">Haat<span class="text-light-primary">Nexus</span></span>
+              <div class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-light-on-surface" aria-hidden="true">search</span>
+                <span class="material-symbols-outlined text-light-on-surface" aria-hidden="true">menu</span>
+              </div>
+            </div>
+            <div class="p-gutter-md flex flex-col gap-gutter-sm">
+              <div class="bg-light-surface-container-lowest rounded-md border border-light-outline-variant p-gutter-sm flex gap-gutter-sm items-center">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrDwyfkhAgiMLl5oLiOWv3kldGTmrnHvpsr_m6uS1xnB9RipwvPoDAjLCMTWo_kFG9As6zdJB0qOefh3hEL4GKTM9QgkgnVYLJjS2kuT_glghB-T7o3BCzljHhUvzJi1qEQ5RTxg5h2Lf6tKmHl5OwuXWtY7C110pC77VG_6Nrmts3obCmn_JZb39y0K6Gn9egWeL9fkEdURyZYYP61IgybfjJcIMWJd59m3FsKs8fqVPwsiIAIauiBv" alt="Fujifilm camera thumbnail" class="w-16 h-16 rounded object-cover shrink-0">
+                <div class="flex flex-col gap-gutter-xs">
+                  <span class="font-title text-label-lg text-light-on-surface">Fujifilm X-T20</span>
+                  <span class="font-headline text-title-md text-light-primary tabular-nums">$385.00</span>
+                </div>
+              </div>
+              <button type="button" class="w-full py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-md">Browse All Listings</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Live Interactive Modals -->
+  <dialog id="live-standard-dialog" class="w-full max-w-md rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-lg">
+    <div class="flex items-start justify-between gap-gutter-md mb-gutter-sm">
+      <h2 class="font-headline text-headline-sm text-light-on-surface">Approve Seller Application</h2>
+      <button type="button" onclick="this.closest(&#39;dialog&#39;).close()" aria-label="Close dialog" class="p-gutter-xs rounded text-light-on-surface-variant hover:bg-light-surface-container-low">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+      </button>
+    </div>
+    <p class="font-body text-body-md text-light-on-surface-variant mb-gutter-lg">Approving this seller grants immediate access to create listings and receive payouts.</p>
+    <div class="flex justify-end gap-gutter-sm">
+      <button type="button" onclick="this.closest(&#39;dialog&#39;).close()" class="px-gutter-md py-gutter-sm rounded border border-light-outline-variant font-label text-label-lg text-light-on-surface">Cancel</button>
+      <button type="button" onclick="this.closest(&#39;dialog&#39;).close()" class="px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg">Approve Seller</button>
+    </div>
+  </dialog>
+
+  <dialog id="live-alert-dialog" role="alertdialog" class="w-full max-w-md rounded-lg border border-error/30 bg-light-surface-container-lowest p-gutter-lg shadow-lg">
+    <h2 class="font-headline text-headline-sm text-light-on-surface mb-gutter-xs">Cancel this order?</h2>
+    <p class="font-body text-body-md text-light-on-surface-variant mb-gutter-lg">Cancelling releases the item back to the marketplace and triggers an automatic refund.</p>
+    <div class="flex justify-end gap-gutter-sm">
+      <button type="button" onclick="this.closest(&#39;dialog&#39;).close()" class="px-gutter-md py-gutter-sm rounded border border-light-outline-variant font-label text-label-lg text-light-on-surface">Keep Order</button>
+      <button type="button" onclick="this.closest(&#39;dialog&#39;).close()" class="px-gutter-md py-gutter-sm rounded bg-error text-on-error font-label text-label-lg">Cancel &amp; Refund</button>
+    </div>
+  </dialog>
+
+  <script>
+    function switchDemoTab(btn, panelId) {
+      document.querySelectorAll('.demo-tab').forEach(function (t) {
+        t.setAttribute('aria-selected', 'false');
+        t.classList.remove('border-light-primary', 'text-light-primary');
+        t.classList.add('border-transparent', 'text-light-on-surface-variant');
+      });
+      btn.setAttribute('aria-selected', 'true');
+      btn.classList.add('border-light-primary', 'text-light-primary');
+      btn.classList.remove('border-transparent', 'text-light-on-surface-variant');
+      document.querySelectorAll('.demo-panel').forEach(function (p) {
+        p.setAttribute('hidden', '');
+      });
+      document.getElementById(panelId).removeAttribute('hidden');
+    }
+  </script>
+
+
+</body></html>
