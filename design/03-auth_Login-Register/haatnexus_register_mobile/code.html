@@ -1,0 +1,322 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Account (Mobile) — HaatNexus</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'deep-teal': '#0F5C5C',
+        'warm-amber': '#D97706',
+        'amber-glow': '#FEF3C7',
+        'amber-ink': '#92400E',
+        'accent': '#D97706',
+        'on-accent': '#2A2A2A',
+        'accent-container': '#FEF3C7',
+        'on-accent-container': '#78350F',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'error': '#B91C1C',
+        'on-error': '#FFFFFF',
+        'error-container': '#FEE2E2',
+        'on-error-container': '#7F1D1D',
+        'info': '#0369A1',
+        'on-info': '#FFFFFF',
+        'info-container': '#E0F2FE',
+        'on-info-container': '#0C4A6E',
+        'light-primary': '#0F5C5C',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#D6EFEF',
+        'light-on-primary-container': '#063737',
+        'light-secondary': '#334155',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#E2E8F0',
+        'light-on-secondary-container': '#1E293B',
+        'light-background': '#FAF8F4',
+        'light-on-background': '#1E293B',
+        'light-surface': '#FAF8F4',
+        'light-surface-dim': '#EAE5DA',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F5F2EB',
+        'light-surface-container': '#EDE9DF',
+        'light-surface-container-high': '#E5E0D4',
+        'light-surface-container-highest': '#DDD7C9',
+        'light-on-surface': '#1E293B',
+        'light-surface-variant': '#E6E2D8',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#64748B',
+        'light-outline-variant': '#D5D0C5',
+        'light-inverse-surface': '#1E293B',
+        'light-inverse-on-surface': '#FAF8F4',
+        'light-inverse-primary': '#7DD3D3',
+        'dark-primary': '#7DD3D3',
+        'dark-on-primary': '#042F2E',
+        'dark-primary-container': '#134E4A',
+        'dark-on-primary-container': '#CCFBF1',
+        'dark-secondary': '#CBD5E1',
+        'dark-on-secondary': '#0F172A',
+        'dark-secondary-container': '#334155',
+        'dark-on-secondary-container': '#F1F5F9',
+        'dark-background': '#0F172A',
+        'dark-on-background': '#F1F5F9',
+        'dark-surface': '#0F172A',
+        'dark-surface-dim': '#0B1120',
+        'dark-surface-bright': '#1E293B',
+        'dark-surface-container-lowest': '#090E1A',
+        'dark-surface-container-low': '#162033',
+        'dark-surface-container': '#1E293B',
+        'dark-surface-container-high': '#273549',
+        'dark-surface-container-highest': '#334155',
+        'dark-on-surface': '#F1F5F9',
+        'dark-surface-variant': '#334155',
+        'dark-on-surface-variant': '#CBD5E1',
+        'dark-outline': '#94A3B8',
+        'dark-outline-variant': '#334155',
+        'dark-inverse-surface': '#F1F5F9',
+        'dark-inverse-on-surface': '#0F172A',
+        'dark-inverse-primary': '#0F5C5C',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'section-lg': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Display"', 'sans-serif'],
+        'headline': ['"Red Hat Display"', 'sans-serif'],
+        'title': ['"Radio Canada Big"', 'sans-serif'],
+        'body': ['"Radio Canada Big"', 'sans-serif'],
+        'label': ['"Radio Canada Big"', 'sans-serif'],
+        'caption': ['"Radio Canada Big"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'caption': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Radio+Canada+Big:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased min-h-[884px] flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+  <!-- Compact Brand Header -->
+  <header class="bg-light-surface-container-lowest border-b border-light-outline-variant px-gutter-md py-gutter-md flex items-center justify-between">
+    <a href="#home" class="inline-flex items-center gap-gutter-sm">
+      <svg width="32" height="32" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+        <rect width="36" height="36" rx="10" fill="#0F5C5C"></rect>
+        <path d="M9 14.5L18 9L27 14.5V25.5C27 26.3284 26.3284 27 25.5 27H10.5C9.67157 27 9 26.3284 9 25.5V14.5Z" stroke="#FAF8F4" stroke-width="2" stroke-linejoin="round"></path>
+        <path d="M14 27V19.5H22V27" stroke="#FAF8F4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+        <circle cx="24" cy="12" r="3.5" fill="#D97706" stroke="#0F5C5C" stroke-width="1.5"></circle>
+      </svg>
+      <span class="font-headline text-headline-sm text-light-on-surface tracking-tight">Haat<span class="text-light-primary">Nexus</span></span>
+    </a>
+    <a href="#login" class="font-label text-label-md text-light-primary hover:underline">Sign in</a>
+  </header>
+
+  <main class="flex-1 w-full max-w-md mx-auto px-gutter-md py-gutter-lg flex flex-col gap-gutter-lg">
+    <section class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant shadow-sm p-gutter-lg flex flex-col gap-gutter-lg">
+      <div class="flex flex-col gap-gutter-xs">
+        <h1 class="font-headline text-headline-lg-mobile text-light-on-surface">Create your account</h1>
+        <p class="font-body text-body-md text-light-on-surface-variant">
+          Join HaatNexus as a buyer or apply as a verified local seller.
+        </p>
+      </div>
+
+      <form id="m-register-form" class="flex flex-col gap-gutter-md" novalidate>
+        <!-- Profile Image Upload -->
+        <div class="flex items-center gap-gutter-md p-gutter-md rounded-md bg-light-surface-container-low border border-light-outline-variant">
+          <img src="images/image_1.png" alt="Profile photo preview" class="w-14 h-14 rounded-full object-cover border border-light-outline-variant shrink-0">
+          <div class="flex flex-col gap-gutter-xs flex-1">
+            <span class="font-label text-label-md text-light-on-surface">Profile photo</span>
+            <label class="inline-flex w-fit items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded border border-light-outline bg-light-surface-container-lowest text-light-on-surface font-label text-label-md cursor-pointer">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">photo_camera</span>
+              <span>Upload photo</span>
+              <input type="file" accept="image/png,image/jpeg" class="sr-only">
+            </label>
+          </div>
+        </div>
+
+        <label class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Full name</span>
+          <input id="m-reg-name" type="text" autocomplete="name" placeholder="Tariq Hasan" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+          <span id="m-reg-name-err" hidden class="font-caption text-caption text-error">Please enter your full name.</span>
+        </label>
+
+        <label class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Email address</span>
+          <input id="m-reg-email" type="email" autocomplete="email" placeholder="tariq@hasancrafts.com" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+          <span id="m-reg-email-err" hidden class="font-caption text-caption text-error">Enter a valid email address.</span>
+        </label>
+
+        <!-- Password & Requirements -->
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="m-reg-password" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Password</label>
+          <div class="relative flex items-center">
+            <input id="m-reg-password" type="password" autocomplete="new-password" placeholder="Create a strong password" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest pl-gutter-md pr-gutter-xl py-gutter-sm font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+            <button type="button" id="m-toggle-reg-pw" aria-label="Show password" class="absolute right-gutter-sm inline-flex items-center justify-center w-9 h-9 rounded text-light-on-surface-variant hover:text-light-on-surface">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+            </button>
+          </div>
+          <ul class="flex flex-col gap-gutter-xs pt-gutter-xs font-caption text-caption text-light-on-surface-variant">
+            <li class="flex items-center gap-gutter-xs">
+              <span class="material-symbols-outlined text-success text-body-md" aria-hidden="true">check_circle</span>
+              <span>At least 8 characters</span>
+            </li>
+            <li class="flex items-center gap-gutter-xs">
+              <span class="material-symbols-outlined text-success text-body-md" aria-hidden="true">check_circle</span>
+              <span>One uppercase letter &amp; one number or symbol</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Account Intent Selector -->
+        <fieldset class="flex flex-col gap-gutter-sm">
+          <legend class="font-label text-label-md text-light-on-surface">How will you use HaatNexus?</legend>
+          <div class="grid grid-cols-1 gap-gutter-sm">
+            <label class="flex items-start gap-gutter-sm p-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest cursor-pointer has-[:checked]:border-light-primary has-[:checked]:bg-light-primary-container/35">
+              <input type="radio" name="m-intent" value="buy" class="mt-1 text-light-primary focus:ring-light-primary">
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-lg text-light-on-surface">I want to Buy</span>
+                <span class="font-caption text-caption text-light-on-surface-variant">Browse and order verified local items</span>
+              </div>
+            </label>
+
+            <label class="flex items-start gap-gutter-sm p-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest cursor-pointer has-[:checked]:border-light-primary has-[:checked]:bg-light-primary-container/35">
+              <input type="radio" name="m-intent" value="sell" checked class="mt-1 text-light-primary focus:ring-light-primary">
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-lg text-light-on-surface">I want to Sell</span>
+                <span class="font-caption text-caption text-light-on-surface-variant">List items after quick seller review</span>
+              </div>
+            </label>
+          </div>
+        </fieldset>
+
+        <!-- Conditional Seller Fields -->
+        <div id="m-seller-fields" class="rounded-md bg-light-surface-container-low border border-light-outline-variant p-gutter-md flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span class="font-label text-label-md text-light-on-surface">Seller Storefront</span>
+            <span class="px-gutter-sm py-gutter-xs rounded-full bg-accent-container text-on-accent-container font-label text-label-sm">Verified by Admin</span>
+          </div>
+
+          <label class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Business Name</span>
+            <input type="text" placeholder="Hasan Vintage Cameras" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+          </label>
+
+          <label class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Business Description</span>
+            <textarea rows="2" placeholder="Briefly describe what you plan to sell..." class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary"></textarea>
+          </label>
+        </div>
+
+        <label class="inline-flex items-start gap-gutter-sm cursor-pointer select-none">
+          <input id="m-reg-terms" type="checkbox" class="mt-1 rounded border-light-outline text-light-primary focus:ring-light-primary">
+          <span class="font-body text-body-md text-light-on-surface-variant">
+            I agree to the <a href="#terms" class="text-light-primary font-label text-label-md hover:underline">Terms &amp; Conditions</a>.
+          </span>
+        </label>
+        <span id="m-reg-terms-err" hidden class="font-caption text-caption text-error">Please accept the Terms &amp; Conditions.</span>
+
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:opacity-90">
+          <span data-design-text-token="label-lg">Create Account</span>
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+        </button>
+      </form>
+
+      <p class="text-center font-body text-body-md text-light-on-surface-variant">
+        Already have an account? <a href="#login" class="font-label text-label-lg text-light-primary hover:underline">Sign in</a>
+      </p>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const pw = document.getElementById('m-reg-password');
+      const toggle = document.getElementById('m-toggle-reg-pw');
+      const icon = toggle.querySelector('.material-symbols-outlined');
+      toggle.addEventListener('click', function () {
+        const isPw = pw.type === 'password';
+        pw.type = isPw ? 'text' : 'password';
+        icon.textContent = isPw ? 'visibility_off' : 'visibility';
+        toggle.setAttribute('aria-label', isPw ? 'Hide password' : 'Show password');
+      });
+
+      const sellerFields = document.getElementById('m-seller-fields');
+      document.querySelectorAll('input[name="m-intent"]').forEach(function (radio) {
+        radio.addEventListener('change', function () {
+          sellerFields.hidden = this.value !== 'sell';
+        });
+      });
+
+      document.getElementById('m-register-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        document.getElementById('m-reg-name-err').hidden = document.getElementById('m-reg-name').value.trim().length > 1;
+        document.getElementById('m-reg-email-err').hidden = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(document.getElementById('m-reg-email').value.trim());
+        document.getElementById('m-reg-terms-err').hidden = document.getElementById('m-reg-terms').checked;
+      });
+    })();
+  </script>
+
+
+</body></html>
