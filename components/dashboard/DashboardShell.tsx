@@ -84,7 +84,7 @@ function DashboardNavigation({
   return (
     <nav
       aria-label={`${getDashboardLabel(role)} navigation`}
-      className="min-h-0 flex-1 overflow-y-auto p-4"
+      className={`min-h-0 flex-1 overflow-y-auto ${role === "user" ? "p-2" : "p-4"}`}
     >
       <ul className="flex flex-col gap-1">
         {menuItems.map((item) => {
@@ -97,13 +97,13 @@ function DashboardNavigation({
                 href={item.href}
                 onClick={onNavigate}
                 aria-current={isActive ? "page" : undefined}
-                className={`flex h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors ${
+                className={`flex h-11 items-center gap-3 rounded-lg px-3 font-medium transition-colors ${
                   isActive
                     ? "bg-primary/10 text-primary dark:bg-primary/25 dark:text-primary-foreground"
                     : "text-sidebar-foreground hover:bg-sidebar-accent"
-                }`}
+                } ${role === "user" ? "gap-2 px-2 text-xs" : "text-sm"}`}
               >
-                <Icon className="size-5 shrink-0" />
+                <Icon className={`shrink-0 ${role === "user" ? "size-4" : "size-5"}`} />
                 <span>{item.label}</span>
               </Link>
             </li>
@@ -118,16 +118,18 @@ function DashboardNavigation({
 function DashboardSidebarFooter({
   onLogout,
   onNavigate,
+  compact = false,
 }: {
   onLogout: () => void
   onNavigate?: () => void
+  compact?: boolean
 }) {
   return (
-    <div className="mt-auto flex flex-col gap-1 border-t border-sidebar-border p-4 pt-4">
+    <div className={`mt-auto flex flex-col gap-1 border-t border-sidebar-border pt-4 ${compact ? "p-2" : "p-4"}`}>
       <Link
         href="/"
         onClick={onNavigate}
-        className="flex h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium text-sidebar-foreground hover:bg-sidebar-accent"
+        className={`flex h-11 items-center gap-3 rounded-lg px-3 font-medium text-sidebar-foreground hover:bg-sidebar-accent ${compact ? "gap-2 px-2 text-xs" : "text-sm"}`}
       >
         <ArrowLeft className="size-5" />
         <span>Back to Marketplace</span>
@@ -135,7 +137,7 @@ function DashboardSidebarFooter({
       <button
         type="button"
         onClick={onLogout}
-        className="flex h-11 w-full items-center gap-3 rounded-lg px-3 text-left text-sm font-medium text-destructive hover:bg-destructive/10"
+        className={`flex h-11 w-full items-center gap-3 rounded-lg px-3 text-left font-medium text-destructive hover:bg-destructive/10 ${compact ? "gap-2 px-2 text-xs" : "text-sm"}`}
       >
         <LogOut className="size-5" />
         <span>Logout</span>
@@ -155,7 +157,7 @@ function DesktopSidebar({
   onLogout: () => void
 }) {
   return (
-    <aside className="sticky top-0 hidden h-svh w-64 shrink-0 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground lg:flex">
+    <aside className={`sticky top-0 hidden h-svh shrink-0 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground lg:flex ${role === "user" ? "w-40" : "w-64"}`}>
       <div className="flex h-16 shrink-0 items-center gap-3 border-b border-sidebar-border px-2">
         <div className="flex size-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
           <Store className="size-5" />
@@ -168,7 +170,7 @@ function DesktopSidebar({
         </div>
       </div>
       <DashboardNavigation role={role} pathname={pathname} />
-      <DashboardSidebarFooter onLogout={onLogout} />
+      <DashboardSidebarFooter onLogout={onLogout} compact={role === "user"} />
     </aside>
   )
 }
@@ -177,7 +179,7 @@ function DesktopSidebar({
 export function DashboardShellSkeleton({ role }: { role: DashboardRole }) {
   return (
     <div className="flex min-h-svh bg-background">
-      <aside className="hidden w-64 shrink-0 flex-col border-r border-border bg-card lg:flex">
+      <aside className={`hidden shrink-0 flex-col border-r border-border bg-card lg:flex ${role === "user" ? "w-40" : "w-64"}`}>
         <div className="flex h-16 shrink-0 items-center gap-3 border-b border-border px-2">
           <Skeleton className="size-9 rounded-lg" />
           <div className="space-y-2">
@@ -284,6 +286,7 @@ export function DashboardShell({ role, children }: DashboardShellProps) {
                     onNavigate={() => setMobileMenuOpen(false)}
                   />
                   <DashboardSidebarFooter
+                    compact={role === "user"}
                     onNavigate={() => setMobileMenuOpen(false)}
                     onLogout={() => {
                       setMobileMenuOpen(false)

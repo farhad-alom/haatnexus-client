@@ -24,6 +24,8 @@ export interface PublicListing {
     businessName?: string
     image?: string
     location?: string
+    averageRating?: number
+    reviewCount?: number
   } | null
 }
 

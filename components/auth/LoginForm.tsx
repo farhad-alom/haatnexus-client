@@ -68,6 +68,7 @@ function getFriendlyLoginError(message?: string, code?: string, status?: number)
 // লগইন ফর্ম কম্পোনেন্ট
 export function LoginForm({ googleEnabled }: LoginFormProps) {
   const router = useRouter();
+  const { refetch: refreshSession } = authClient.useSession();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -121,6 +122,7 @@ export function LoginForm({ googleEnabled }: LoginFormProps) {
         return;
       }
 
+      await refreshSession({ query: { disableCookieCache: true } });
       toast.success("Signed in successfully!");
 
       // ইউজারের রোল অনুযায়ী ড্যাশবোর্ডে রিডাইরেক্ট

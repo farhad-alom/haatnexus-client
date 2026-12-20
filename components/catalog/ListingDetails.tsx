@@ -7,16 +7,16 @@ import {
   ArrowRight,
   ChevronRight,
   Eye,
-  Heart,
   ImageOff,
   MapPin,
-  MessageSquareText,
   PackageSearch,
   RefreshCw,
   ShoppingBag,
+  Star,
 } from "lucide-react"
 import { CatalogImage } from "@/components/catalog/CatalogImage"
 import { ListingCard } from "@/components/catalog/ListingCard"
+import { WishlistHeartButton } from "@/components/catalog/WishlistHeartButton"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import {
@@ -41,6 +41,7 @@ import { Separator } from "@/components/ui/separator"
 import { Skeleton } from "@/components/ui/skeleton"
 import { authClient } from "@/lib/auth-client"
 import { getListingApiToken } from "@/lib/listing-api"
+import { getSellerReviews, type SellerReview } from "@/lib/buyer-dashboard-api"
 import {
   getPublicListingDetails,
   getPublicListings,
@@ -375,25 +376,91 @@ function ListingPurchaseActions({
 }
 
 // listing detail-এর seller review অংশটি Phase 26-এর জন্য খালি রাখা হয়।
-function SellerReviewsPlaceholder() {
+function SellerReviews({ sellerId }: { sellerId: string }) {
+  const [reviews, setReviews] = useState<SellerReview[] | null>(null)
+  const [error, setError] = useState("")
+  const [retry, setRetry] = useState(0)
+
+  useEffect(() => {
+    let active = true
+    void getSellerReviews(sellerId)
+      .then((result) => {
+        if (active) setReviews(result)
+      })
+      .catch((requestError) => {
+        if (active) {
+          setError(
+            requestError instanceof Error
+              ? requestError.message
+              : "Could not load seller reviews.",
+          )
+        }
+      })
+    return () => {
+      active = false
+    }
+  }, [retry, sellerId])
+
   return (
     <Card id="seller-reviews">
       <CardHeader>
-        <CardTitle>Seller Reviews</CardTitle>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <CardTitle>Seller Reviews</CardTitle>
+          <span className="text-sm text-muted-foreground">
+            {reviews?.length ? `${reviews.length} verified reviews` : ""}
+          </span>
+        </div>
         <CardDescription>
-          Verified feedback from buyers will appear here.
+          Verified feedback from buyers who completed purchases.
         </CardDescription>
       </CardHeader>
-      <CardContent>
-        <div className="flex flex-col items-center justify-center gap-3 rounded-lg border border-dashed border-border bg-muted/30 px-5 py-10 text-center">
-          <MessageSquareText
-            className="size-6 text-muted-foreground"
-            aria-hidden="true"
+      <CardContent className="space-y-4">
+        {error ? (
+          <Alert variant="destructive">
+            <AlertCircle className="size-4" />
+            <AlertTitle>Could not load seller reviews</AlertTitle>
+            <AlertDescription className="flex flex-wrap items-center gap-3">
+              <span>{error}</span>
+              <Button type="button" variant="outline" size="sm" onClick={() => {
+                setError("")
+                setReviews(null)
+                setRetry((count) => count + 1)
+              }}>Retry</Button>
+            </AlertDescription>
+          </Alert>
+        ) : reviews === null ? (
+          <div className="space-y-3" aria-busy="true">
+            <Skeleton className="h-20 w-full" />
+            <Skeleton className="h-20 w-full" />
+          </div>
+        ) : reviews.length ? (
+          reviews.map((review) => (
+            <div key={review._id} className="flex gap-3 border-b pb-4 last:border-b-0 last:pb-0">
+              <Avatar>
+                {review.reviewer?.image ? <AvatarImage src={review.reviewer.image} alt={review.reviewer.name} /> : null}
+                <AvatarFallback>{review.reviewer?.name?.slice(0, 2).toUpperCase() || "HN"}</AvatarFallback>
+              </Avatar>
+              <div className="min-w-0 flex-1 space-y-1">
+                <div className="flex flex-wrap justify-between gap-2">
+                  <p className="font-medium">{review.reviewer?.name || "Verified buyer"}</p>
+                  <span className="inline-flex items-center gap-1 text-sm font-medium">
+                    <Star className="size-4 fill-amber-400 text-amber-500" /> {review.rating}.0
+                  </span>
+                </div>
+                <p className="text-sm leading-6 text-muted-foreground">{review.comment}</p>
+                <time className="text-xs text-muted-foreground">
+                  {new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric" }).format(new Date(review.createdAt))}
+                </time>
+              </div>
+            </div>
+          ))
+        ) : (
+          <EmptyState
+            icon={Star}
+            title="No seller reviews yet"
+            description="Verified buyer feedback will appear here after purchases are reviewed."
           />
-          <p className="text-sm text-muted-foreground">
-            Seller reviews are coming in a later update.
-          </p>
-        </div>
+        )}
       </CardContent>
     </Card>
   )
@@ -648,16 +715,9 @@ export function ListingDetails({ listingId }: ListingDetailsProps) {
                       viewer={viewer}
                     />
                   </div>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="icon-lg"
-                    aria-label="Wishlist coming in a later update"
-                    title="Wishlist coming in a later update"
-                    disabled
-                  >
-                    <Heart className="size-5" aria-hidden="true" />
-                  </Button>
+                  {listing.status === "active" && !isOwner ? (
+                    <WishlistHeartButton listingId={listing._id} />
+                  ) : null}
                 </div>
                 {listing.status === "active" && !isOwner ? (
                   <p className="text-xs text-muted-foreground">
@@ -672,7 +732,7 @@ export function ListingDetails({ listingId }: ListingDetailsProps) {
         </section>
 
         <Separator />
-        <SellerReviewsPlaceholder />
+        <SellerReviews sellerId={listing.sellerId} />
         <RelatedListings
           categoryId={listing.categoryId}
           currentListingId={listing._id}

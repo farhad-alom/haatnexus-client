@@ -1,6 +1,7 @@
 import Link from "next/link"
-import { MapPin } from "lucide-react"
+import { MapPin, Trash2 } from "lucide-react"
 import { CatalogImage } from "@/components/catalog/CatalogImage"
+import { WishlistHeartButton } from "@/components/catalog/WishlistHeartButton"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -8,6 +9,7 @@ import type { CatalogCondition, PublicListing } from "@/lib/public-catalog-api"
 
 interface ListingCardProps {
   listing: PublicListing
+  onRemove?: () => void
 }
 
 const priceFormatter = new Intl.NumberFormat("en-BD", {
@@ -28,7 +30,7 @@ function getConditionVariant(
 }
 
 // listing-এর ছবি, তথ্য, দাম ও বিস্তারিত লিংক সমান কার্ডে দেখানো হয়।
-export function ListingCard({ listing }: ListingCardProps) {
+export function ListingCard({ listing, onRemove }: ListingCardProps) {
   const conditionLabel =
     listing.condition === "like-new"
       ? "Like New"
@@ -45,6 +47,9 @@ export function ListingCard({ listing }: ListingCardProps) {
           alt={listing.title}
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
         />
+        <div className="absolute top-3 right-3">
+          <WishlistHeartButton listingId={listing._id} />
+        </div>
       </div>
       <CardContent className="flex flex-1 flex-col p-5">
         <div className="flex items-start justify-between gap-2">
@@ -75,15 +80,28 @@ export function ListingCard({ listing }: ListingCardProps) {
               <span className="line-clamp-2">{listing.location}</span>
             </p>
           </div>
-          <Button
-            nativeButton={false}
-            render={
-              <Link href={`/listings/${encodeURIComponent(listing._id)}`} />
-            }
-            className="mt-3 h-11 w-full"
-          >
-            View Details
-          </Button>
+          <div className="mt-3 flex gap-2">
+            <Button
+              nativeButton={false}
+              render={
+                <Link href={`/listings/${encodeURIComponent(listing._id)}`} />
+              }
+              className="h-11 flex-1"
+            >
+              View Details
+            </Button>
+            {onRemove ? (
+              <Button
+                type="button"
+                variant="outline"
+                className="h-11"
+                onClick={onRemove}
+              >
+                <Trash2 className="size-4" />
+                Remove
+              </Button>
+            ) : null}
+          </div>
         </div>
       </CardContent>
     </Card>

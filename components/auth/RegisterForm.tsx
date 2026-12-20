@@ -61,6 +61,7 @@ function fileToBase64(file: File): Promise<string> {
 // রেজিস্ট্রেশন ফর্ম কম্পোনেন্ট
 export function RegisterForm() {
   const router = useRouter();
+  const { refetch: refreshSession } = authClient.useSession();
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -221,6 +222,7 @@ export function RegisterForm() {
         return;
       }
 
+      await refreshSession({ query: { disableCookieCache: true } });
       toast.success(
         wantsToSell
           ? "Account created! Your seller profile is pending admin review."
@@ -233,7 +235,6 @@ export function RegisterForm() {
       } else {
         router.push("/dashboard/user");
       }
-      router.refresh();
     } catch (error) {
       const message =
         error instanceof Error
