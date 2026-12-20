@@ -14,14 +14,14 @@ import {
   User,
   Users,
   type LucideIcon,
-} from "lucide-react";
+} from "lucide-react"
 
-export type DashboardRole = "user" | "seller" | "admin";
+export type DashboardRole = "user" | "seller" | "admin"
 
 export interface DashboardMenuItem {
-  label: string;
-  href: string;
-  icon: LucideIcon;
+  label: string
+  href: string
+  icon: LucideIcon
 }
 
 // প্রতিটি ভূমিকার নেভিগেশন আলাদা করে রাখা হয়েছে।
@@ -43,7 +43,7 @@ export const dashboardMenu: Record<DashboardRole, DashboardMenuItem[]> = {
     { label: "My Listings", href: "/dashboard/seller/listings", icon: Package },
     {
       label: "Create Listing",
-      href: "/dashboard/seller/create-listing",
+      href: "/dashboard/seller/listings/create",
       icon: PlusCircle,
     },
     { label: "My Sales", href: "/dashboard/seller/sales", icon: TrendingUp },
@@ -72,15 +72,15 @@ export const dashboardMenu: Record<DashboardRole, DashboardMenuItem[]> = {
     },
     { label: "Reviews", href: "/dashboard/admin/reviews", icon: Star },
   ],
-};
+}
 
 // লগইন করা ভূমিকার জন্য ড্যাশবোর্ডের মূল পাথ দেওয়া হয়।
 export function getDashboardPath(role: string | null | undefined): string {
   if (role === "admin") {
-    return "/dashboard/admin";
+    return "/dashboard/admin"
   }
   if (role === "seller") {
-    return "/dashboard/seller";
+    return "/dashboard/seller"
   }
-  return "/dashboard/user";
+  return "/dashboard/user"
 }
