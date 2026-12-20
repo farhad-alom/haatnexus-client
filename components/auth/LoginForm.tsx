@@ -22,6 +22,23 @@ interface AuthUserSummary {
   role?: string;
 }
 
+// অনুমোদিত relative callback path-ই login-এর পরে খোলা হয়।
+function getSafeLoginCallback(): string | null {
+  const callbackURL = new URLSearchParams(window.location.search).get(
+    "callbackURL",
+  );
+  if (callbackURL === "/dashboard/user/become-seller") {
+    return callbackURL;
+  }
+  if (/^\/checkout\/[a-f\d]{24}$/i.test(callbackURL || "")) {
+    return callbackURL;
+  }
+  if (/^\/payment\/(success|cancel)\?orderId=[a-f\d]{24}$/i.test(callbackURL || "")) {
+    return callbackURL;
+  }
+  return null;
+}
+
 // লগইন এরর মেসেজকে ইউজার-বান্ধব করার হেল্পার
 function getFriendlyLoginError(message?: string, code?: string, status?: number): string {
   const lower = (message || "").toLowerCase();
@@ -108,12 +125,13 @@ export function LoginForm({ googleEnabled }: LoginFormProps) {
 
       // ইউজারের রোল অনুযায়ী ড্যাশবোর্ডে রিডাইরেক্ট
       const user = data?.user as AuthUserSummary | undefined;
-      const callbackURL = new URLSearchParams(window.location.search).get(
-        "callbackURL",
-      );
-      if (
-        user?.role === "user" &&
-        callbackURL === "/dashboard/user/become-seller"
+      const callbackURL = getSafeLoginCallback();
+      if (user?.role === "user" && callbackURL === "/dashboard/user/become-seller") {
+        router.push(callbackURL);
+      } else if (
+        callbackURL &&
+        callbackURL !== "/dashboard/user/become-seller" &&
+        ["user", "seller", "admin"].includes(user?.role || "")
       ) {
         router.push(callbackURL);
       } else if (user?.role === "admin") {
@@ -143,7 +161,7 @@ export function LoginForm({ googleEnabled }: LoginFormProps) {
     try {
       const { error } = await authClient.signIn.social({
         provider: "google",
-        callbackURL: "/",
+        callbackURL: getSafeLoginCallback() || "/",
       });
 
       if (error) {

@@ -346,10 +346,15 @@ function ListingPurchaseActions({
   }
 
   if (!viewer) {
+    const checkoutPath = `/checkout/${encodeURIComponent(listing._id)}`
     return (
       <Button
         nativeButton={false}
-        render={<Link href="/login" />}
+        render={
+          <Link
+            href={`/login?callbackURL=${encodeURIComponent(checkoutPath)}`}
+          />
+        }
         className="w-full"
       >
         Login to buy
