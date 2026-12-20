@@ -158,7 +158,7 @@ function DesktopSidebar({
   onLogout: () => void
 }) {
   return (
-    <aside className={`sticky top-0 hidden h-svh shrink-0 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground lg:flex ${role === "admin" ? "w-64" : "w-40"}`}>
+    <aside className={`sticky top-0 hidden h-svh shrink-0 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground lg:flex ${role === "admin" ? "w-44" : "w-40"}`}>
       <div className="flex h-16 shrink-0 items-center gap-3 border-b border-sidebar-border px-2">
         <div className="flex size-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
           <Store className="size-5" />
@@ -180,7 +180,7 @@ function DesktopSidebar({
 export function DashboardShellSkeleton({ role }: { role: DashboardRole }) {
   return (
     <div className="flex min-h-svh bg-background">
-      <aside className={`hidden shrink-0 flex-col border-r border-border bg-card lg:flex ${role === "admin" ? "w-64" : "w-40"}`}>
+      <aside className={`hidden shrink-0 flex-col border-r border-border bg-card lg:flex ${role === "admin" ? "w-44" : "w-40"}`}>
         <div className="flex h-16 shrink-0 items-center gap-3 border-b border-border px-2">
           <Skeleton className="size-9 rounded-lg" />
           <div className="space-y-2">
@@ -195,17 +195,17 @@ export function DashboardShellSkeleton({ role }: { role: DashboardRole }) {
         </div>
       </aside>
       <div className="min-w-0 flex-1">
-        <header className="flex h-16 items-center justify-between border-b border-border bg-card px-4 md:px-6 lg:px-8">
-          <div className="flex items-center gap-3">
+        <header className="flex h-16 min-w-0 items-center justify-between gap-3 border-b border-border bg-card px-4 md:px-6 lg:px-8">
+          <div className="flex min-w-0 items-center gap-3">
             <Skeleton className="size-9 rounded-md lg:hidden" />
-            <div className="space-y-2">
+            <div className="min-w-0 space-y-2">
               <Skeleton className="h-5 w-28" />
               <Skeleton className="h-3 w-40" />
             </div>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex shrink-0 items-center gap-2">
             <Skeleton className="size-9 rounded-full" />
-            <Skeleton className="h-9 w-28 rounded-full" />
+            <Skeleton className="hidden h-9 w-28 rounded-full sm:block" />
           </div>
         </header>
         <main className="p-4 pb-10 sm:p-6 lg:p-8">
