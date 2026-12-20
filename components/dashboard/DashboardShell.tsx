@@ -1,69 +1,71 @@
-"use client";
+"use client"
 
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { useState, type ReactNode } from "react";
-import { ArrowLeft, Bell, LogOut, Menu, Store } from "lucide-react";
-import { toast } from "sonner";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
+import Link from "next/link"
+import { usePathname, useRouter } from "next/navigation"
+import { useState, type ReactNode } from "react"
+import { ArrowLeft, Bell, LogOut, Menu, Store } from "lucide-react"
+import { toast } from "sonner"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { Button } from "@/components/ui/button"
 import {
   Sheet,
   SheetContent,
   SheetHeader,
   SheetTitle,
-} from "@/components/ui/sheet";
-import { Skeleton } from "@/components/ui/skeleton";
+} from "@/components/ui/sheet"
+import { Skeleton } from "@/components/ui/skeleton"
 import {
   dashboardMenu,
   type DashboardMenuItem,
   type DashboardRole,
-} from "@/lib/dashboard-menu";
-import { authClient } from "@/lib/auth-client";
+} from "@/lib/dashboard-menu"
+import { authClient } from "@/lib/auth-client"
 
 interface DashboardShellProps {
-  role: DashboardRole;
-  children: ReactNode;
+  role: DashboardRole
+  children: ReactNode
 }
 
 interface DashboardSessionUser {
-  name?: string | null;
-  image?: string | null;
+  name?: string | null
+  image?: string | null
 }
 
 // ভূমিকা অনুযায়ী সাইডবারে দেখানো নাম নির্ধারণ করা হয়।
 function getDashboardLabel(role: DashboardRole): string {
   if (role === "seller") {
-    return "Seller Dashboard";
+    return "Seller Dashboard"
   }
   if (role === "admin") {
-    return "Admin Dashboard";
+    return "Admin Dashboard"
   }
-  return "Buyer Dashboard";
+  return "Buyer Dashboard"
 }
 
 // নাম থেকে প্রোফাইলের fallback আদ্যক্ষর তৈরি করা হয়।
 function getInitials(name: string): string {
-  const words = name.trim().split(/\s+/).filter(Boolean);
+  const words = name.trim().split(/\s+/).filter(Boolean)
   if (words.length > 1) {
-    return `${words[0][0]}${words[1][0]}`.toUpperCase();
+    return `${words[0][0]}${words[1][0]}`.toUpperCase()
   }
-  return (words[0] || "HN").slice(0, 2).toUpperCase();
+  return (words[0] || "HN").slice(0, 2).toUpperCase()
 }
 
 // বর্তমান URL-এর সঙ্গে সবচেয়ে নির্দিষ্ট মেনু আইটেম মেলানো হয়।
 function getCurrentItem(
   pathname: string,
-  items: DashboardMenuItem[],
+  items: DashboardMenuItem[]
 ): DashboardMenuItem | undefined {
   const matches = items.filter((item) => {
     if (item.label === "Overview") {
-      return pathname === item.href;
+      return pathname === item.href
     }
-    return pathname === item.href || pathname.startsWith(`${item.href}/`);
-  });
+    return pathname === item.href || pathname.startsWith(`${item.href}/`)
+  })
 
-  return matches.sort((first, second) => second.href.length - first.href.length)[0];
+  return matches.sort(
+    (first, second) => second.href.length - first.href.length
+  )[0]
 }
 
 // লিংকগুলো দিয়ে ভূমিকা-ভিত্তিক মেনু তৈরি করা হয়।
@@ -72,19 +74,22 @@ function DashboardNavigation({
   pathname,
   onNavigate,
 }: {
-  role: DashboardRole;
-  pathname: string;
-  onNavigate?: () => void;
+  role: DashboardRole
+  pathname: string
+  onNavigate?: () => void
 }) {
-  const menuItems = dashboardMenu[role];
-  const currentItem = getCurrentItem(pathname, menuItems);
+  const menuItems = dashboardMenu[role]
+  const currentItem = getCurrentItem(pathname, menuItems)
 
   return (
-    <nav aria-label={`${getDashboardLabel(role)} navigation`} className="p-3">
+    <nav
+      aria-label={`${getDashboardLabel(role)} navigation`}
+      className="min-h-0 flex-1 overflow-y-auto p-4"
+    >
       <ul className="flex flex-col gap-1">
         {menuItems.map((item) => {
-          const Icon = item.icon;
-          const isActive = currentItem?.href === item.href;
+          const Icon = item.icon
+          const isActive = currentItem?.href === item.href
 
           return (
             <li key={item.href}>
@@ -92,21 +97,21 @@ function DashboardNavigation({
                 href={item.href}
                 onClick={onNavigate}
                 aria-current={isActive ? "page" : undefined}
-                className={`flex min-h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors ${
+                className={`flex h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors ${
                   isActive
-                    ? "bg-primary/10 text-primary"
+                    ? "bg-primary/10 text-primary dark:bg-primary/25 dark:text-primary-foreground"
                     : "text-sidebar-foreground hover:bg-sidebar-accent"
                 }`}
               >
-                <Icon className="size-4 shrink-0" />
+                <Icon className="size-5 shrink-0" />
                 <span>{item.label}</span>
               </Link>
             </li>
-          );
+          )
         })}
       </ul>
     </nav>
-  );
+  )
 }
 
 // সাইডবারের নিচে বাজারে ফেরার লিংক ও লগআউট রাখা হয়।
@@ -114,29 +119,29 @@ function DashboardSidebarFooter({
   onLogout,
   onNavigate,
 }: {
-  onLogout: () => void;
-  onNavigate?: () => void;
+  onLogout: () => void
+  onNavigate?: () => void
 }) {
   return (
-    <div className="mt-auto border-t border-sidebar-border p-3">
+    <div className="mt-auto flex flex-col gap-1 border-t border-sidebar-border p-4 pt-4">
       <Link
         href="/"
         onClick={onNavigate}
-        className="flex min-h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium text-sidebar-foreground hover:bg-sidebar-accent"
+        className="flex h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium text-sidebar-foreground hover:bg-sidebar-accent"
       >
-        <ArrowLeft className="size-4" />
+        <ArrowLeft className="size-5" />
         <span>Back to Marketplace</span>
       </Link>
       <button
         type="button"
         onClick={onLogout}
-        className="flex min-h-10 w-full items-center gap-3 rounded-lg px-3 text-left text-sm font-medium text-destructive hover:bg-destructive/10"
+        className="flex h-11 w-full items-center gap-3 rounded-lg px-3 text-left text-sm font-medium text-destructive hover:bg-destructive/10"
       >
-        <LogOut className="size-4" />
+        <LogOut className="size-5" />
         <span>Logout</span>
       </button>
     </div>
-  );
+  )
 }
 
 // ডেস্কটপ সাইডবারের ব্র্যান্ড ও নেভিগেশন দেখানো হয়।
@@ -145,13 +150,13 @@ function DesktopSidebar({
   pathname,
   onLogout,
 }: {
-  role: DashboardRole;
-  pathname: string;
-  onLogout: () => void;
+  role: DashboardRole
+  pathname: string
+  onLogout: () => void
 }) {
   return (
-    <aside className="sticky top-0 hidden h-svh w-60 shrink-0 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground lg:flex">
-      <div className="flex min-h-[76px] items-center gap-3 border-b border-sidebar-border px-5">
+    <aside className="sticky top-0 hidden h-svh w-64 shrink-0 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground lg:flex">
+      <div className="flex h-16 shrink-0 items-center gap-3 border-b border-sidebar-border px-2">
         <div className="flex size-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
           <Store className="size-5" />
         </div>
@@ -165,29 +170,29 @@ function DesktopSidebar({
       <DashboardNavigation role={role} pathname={pathname} />
       <DashboardSidebarFooter onLogout={onLogout} />
     </aside>
-  );
+  )
 }
 
 // সেশন লোড হওয়ার সময় ড্যাশবোর্ডের কাঠামোর skeleton দেখানো হয়।
 export function DashboardShellSkeleton({ role }: { role: DashboardRole }) {
   return (
     <div className="flex min-h-svh bg-background">
-      <aside className="hidden w-60 shrink-0 flex-col border-r border-border bg-card lg:flex">
-        <div className="flex h-[76px] items-center gap-3 border-b border-border px-5">
+      <aside className="hidden w-64 shrink-0 flex-col border-r border-border bg-card lg:flex">
+        <div className="flex h-16 shrink-0 items-center gap-3 border-b border-border px-2">
           <Skeleton className="size-9 rounded-lg" />
           <div className="space-y-2">
             <Skeleton className="h-4 w-24" />
             <Skeleton className="h-3 w-28" />
           </div>
         </div>
-        <div className="space-y-2 p-3">
+        <div className="min-h-0 flex-1 space-y-1 overflow-y-auto p-4">
           {dashboardMenu[role].slice(0, 6).map((item) => (
-            <Skeleton key={item.href} className="h-10 w-full rounded-lg" />
+            <Skeleton key={item.href} className="h-11 w-full rounded-lg" />
           ))}
         </div>
       </aside>
       <div className="min-w-0 flex-1">
-        <header className="flex h-[76px] items-center justify-between border-b border-border bg-card px-4 sm:px-6">
+        <header className="flex h-16 items-center justify-between border-b border-border bg-card px-4 md:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <Skeleton className="size-9 rounded-md lg:hidden" />
             <div className="space-y-2">
@@ -200,41 +205,43 @@ export function DashboardShellSkeleton({ role }: { role: DashboardRole }) {
             <Skeleton className="h-9 w-28 rounded-full" />
           </div>
         </header>
-        <main className="space-y-6 p-4 sm:p-6 lg:p-8">
-          <Skeleton className="h-9 w-64" />
-          <Skeleton className="h-4 w-full max-w-xl" />
-          <div className="grid gap-4 md:grid-cols-3">
-            <Skeleton className="h-28 rounded-xl" />
-            <Skeleton className="h-28 rounded-xl" />
-            <Skeleton className="h-28 rounded-xl" />
+        <main className="p-4 pb-10 sm:p-6 lg:p-8">
+          <div className="dashboard-content mx-auto w-full max-w-[1600px] space-y-6 lg:space-y-8">
+            <Skeleton className="h-9 w-64" />
+            <Skeleton className="h-4 w-full max-w-xl" />
+            <div className="grid gap-4 md:grid-cols-3 md:gap-6">
+              <Skeleton className="h-28 rounded-xl" />
+              <Skeleton className="h-28 rounded-xl" />
+              <Skeleton className="h-28 rounded-xl" />
+            </div>
           </div>
         </main>
       </div>
     </div>
-  );
+  )
 }
 
 // নির্বাচিত ভূমিকার responsive dashboard shell দেখানো হয়।
 export function DashboardShell({ role, children }: DashboardShellProps) {
-  const pathname = usePathname();
-  const router = useRouter();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const { data: session } = authClient.useSession();
+  const pathname = usePathname()
+  const router = useRouter()
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const { data: session } = authClient.useSession()
 
-  const user = session?.user as DashboardSessionUser | undefined;
-  const userName = user?.name?.trim() || "Member";
-  const currentItem = getCurrentItem(pathname, dashboardMenu[role]);
-  const pageTitle = currentItem?.label || "Overview";
-  const dashboardLabel = getDashboardLabel(role);
+  const user = session?.user as DashboardSessionUser | undefined
+  const userName = user?.name?.trim() || "Member"
+  const currentItem = getCurrentItem(pathname, dashboardMenu[role])
+  const pageTitle = currentItem?.label || "Overview"
+  const dashboardLabel = getDashboardLabel(role)
 
   // সেশন বন্ধ করে লগইন পেজে ফেরত পাঠানো হয়।
   async function handleLogout() {
     try {
-      await authClient.signOut();
-      toast.success("Logged out successfully.");
-      router.push("/login");
+      await authClient.signOut()
+      toast.success("Logged out successfully.")
+      router.push("/login")
     } catch {
-      toast.error("Could not log out. Please try again.");
+      toast.error("Could not log out. Please try again.")
     }
   }
 
@@ -243,7 +250,7 @@ export function DashboardShell({ role, children }: DashboardShellProps) {
       <DesktopSidebar role={role} pathname={pathname} onLogout={handleLogout} />
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex min-h-[76px] items-center justify-between gap-3 border-b border-border bg-card px-4 sm:px-6">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-border bg-card px-4 md:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-3">
             <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
               <Button
@@ -251,13 +258,13 @@ export function DashboardShell({ role, children }: DashboardShellProps) {
                 variant="outline"
                 size="icon"
                 aria-label="Open dashboard menu"
-                className="shrink-0 lg:hidden"
+                className="size-10 shrink-0 lg:hidden"
                 onClick={() => setMobileMenuOpen(true)}
               >
                 <Menu className="size-4" />
               </Button>
-              <SheetContent side="left" className="w-[18rem] p-0 lg:hidden">
-                <SheetHeader className="border-b border-sidebar-border px-5 py-5 text-left">
+              <SheetContent side="left" className="w-64 p-0 lg:hidden">
+                <SheetHeader className="border-b border-sidebar-border px-4 py-4 text-left">
                   <SheetTitle className="flex items-center gap-3">
                     <span className="flex size-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
                       <Store className="size-5" />
@@ -279,8 +286,8 @@ export function DashboardShell({ role, children }: DashboardShellProps) {
                   <DashboardSidebarFooter
                     onNavigate={() => setMobileMenuOpen(false)}
                     onLogout={() => {
-                      setMobileMenuOpen(false);
-                      void handleLogout();
+                      setMobileMenuOpen(false)
+                      void handleLogout()
                     }}
                   />
                 </div>
@@ -288,12 +295,12 @@ export function DashboardShell({ role, children }: DashboardShellProps) {
             </Sheet>
 
             <div className="min-w-0">
-              <h1 className="truncate font-heading text-base font-semibold text-foreground sm:text-lg">
+              <h1 className="truncate font-heading text-lg font-semibold text-foreground">
                 {pageTitle}
               </h1>
               <nav
                 aria-label="Breadcrumb"
-                className="flex items-center gap-1 text-xs text-muted-foreground"
+                className="flex items-center gap-1 text-xs text-muted-foreground sm:text-sm"
               >
                 <span>{dashboardLabel}</span>
                 <span aria-hidden="true">&gt;</span>
@@ -302,19 +309,19 @@ export function DashboardShell({ role, children }: DashboardShellProps) {
             </div>
           </div>
 
-          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+          <div className="flex shrink-0 items-center gap-3">
             <Button
               type="button"
               variant="outline"
               size="icon"
               aria-label="Notifications"
               title="Notifications"
-              className="rounded-full"
+              className="size-10 rounded-full"
             >
               <Bell className="size-4" />
             </Button>
             <div className="flex items-center gap-2 rounded-full border border-border bg-muted/40 p-1 sm:pr-3">
-              <Avatar className="size-7">
+              <Avatar className="size-9">
                 <AvatarImage src={user?.image || undefined} alt={userName} />
                 <AvatarFallback className="bg-primary text-xs font-semibold text-primary-foreground">
                   {getInitials(userName)}
@@ -331,7 +338,7 @@ export function DashboardShell({ role, children }: DashboardShellProps) {
               aria-label="Logout"
               title="Logout"
               onClick={handleLogout}
-              className="text-destructive hover:bg-destructive/10 hover:text-destructive sm:w-auto sm:px-3"
+              className="size-10 h-10 text-destructive hover:bg-destructive/10 hover:text-destructive sm:w-auto sm:px-3"
             >
               <LogOut className="size-4" />
               <span className="hidden sm:inline">Logout</span>
@@ -339,8 +346,12 @@ export function DashboardShell({ role, children }: DashboardShellProps) {
           </div>
         </header>
 
-        <main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
+        <main className="min-w-0 flex-1 p-4 pb-10 sm:p-6 lg:p-8">
+          <div className="dashboard-content mx-auto w-full max-w-[1600px] space-y-6 lg:space-y-8 [&_[data-slot=card]]:shadow-sm">
+            {children}
+          </div>
+        </main>
       </div>
     </div>
-  );
+  )
 }

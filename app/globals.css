@@ -135,3 +135,30 @@
     font-family: var(--font-heading), sans-serif;
   }
 }
+
+@layer utilities {
+  /* ড্যাশবোর্ডের card grid ও section gap responsive রাখা হয়। */
+  .dashboard-content .grid:has(> [data-slot="card"]) {
+    gap: 1rem;
+  }
+
+  .dashboard-content > .space-y-6 > [data-slot="dashboard-page-header"] + * {
+    margin-block-start: 0;
+  }
+
+  @media (min-width: 48rem) {
+    .dashboard-content .grid:has(> [data-slot="card"]) {
+      gap: 1.5rem;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .dashboard-content > .space-y-6 > * + * {
+      margin-block-start: 2rem;
+    }
+
+    .dashboard-content > .space-y-6 > [data-slot="dashboard-page-header"] {
+      margin-bottom: 2rem;
+    }
+  }
+}

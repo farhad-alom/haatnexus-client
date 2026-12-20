@@ -99,7 +99,7 @@ function fileToBase64(file: File): Promise<string> {
 function ListingFormSkeleton() {
   return (
     <div className="mx-auto grid max-w-6xl gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
-      <div className="space-y-5 rounded-xl border border-border bg-card p-5 sm:p-8">
+      <div className="space-y-6 rounded-xl border border-border bg-card p-6 md:p-8">
         <Skeleton className="h-7 w-48" />
         <Skeleton className="h-4 w-72 max-w-full" />
         <Skeleton className="h-10 w-full" />
@@ -390,7 +390,7 @@ export function ListingForm({ mode, listingId }: ListingFormProps) {
   }
 
   return (
-    <div className="mx-auto max-w-6xl space-y-5">
+    <div className="mx-auto max-w-6xl space-y-6 lg:space-y-8">
       <div>
         <h2 className="font-heading text-2xl font-semibold">
           {mode === "create" ? "Create Listing" : "Edit Listing"}
@@ -418,7 +418,7 @@ export function ListingForm({ mode, listingId }: ListingFormProps) {
       </div>
 
       {mode === "edit" && listing?.status === "active" ? (
-        <div className="flex gap-3 rounded-xl border border-sky-200 bg-sky-50 p-4 text-sky-950 dark:border-sky-900 dark:bg-sky-950/30 dark:text-sky-100">
+        <div className="flex gap-3 rounded-xl border border-sky-200 bg-sky-50 p-5 text-sky-950 dark:border-sky-900 dark:bg-sky-950/30 dark:text-sky-100">
           <Info className="mt-0.5 size-5 shrink-0" />
           <div>
             <p className="font-semibold">Active listing re-approval</p>
@@ -431,7 +431,7 @@ export function ListingForm({ mode, listingId }: ListingFormProps) {
       ) : null}
 
       {mode === "edit" ? (
-        <div className="flex gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-amber-950 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-100">
+        <div className="flex gap-3 rounded-xl border border-amber-200 bg-amber-50 p-5 text-amber-950 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-100">
           <LockKeyhole className="mt-0.5 size-5 shrink-0" />
           <p className="text-sm">
             If a non-cancelled order exists, the server may prevent changes to
@@ -445,11 +445,11 @@ export function ListingForm({ mode, listingId }: ListingFormProps) {
         className={`grid items-start gap-6 ${
           mode === "create"
             ? "lg:grid-cols-[minmax(0,1fr)_18rem]"
-            : "lg:grid-cols-[minmax(0,760px)] lg:justify-center"
+            : "lg:grid-cols-[minmax(0,896px)] lg:justify-center"
         }`}
       >
-        <Card className="rounded-xl border-border shadow-sm">
-          <CardHeader className="space-y-1 px-5 pt-6 sm:px-8">
+        <Card className="gap-4 rounded-xl border-border [--card-spacing:--spacing(6)] md:gap-6 md:[--card-spacing:--spacing(8)]">
+          <CardHeader className="space-y-1 px-6 md:px-8">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <CardTitle className="font-heading text-xl">
                 {mode === "create" ? "New Item Details" : "Listing Details"}
@@ -466,8 +466,8 @@ export function ListingForm({ mode, listingId }: ListingFormProps) {
                 : "Update your listing information and submit the changes for review."}
             </p>
           </CardHeader>
-          <CardContent className="px-5 pb-6 sm:px-8">
-            <form className="space-y-5" onSubmit={handleSubmit} noValidate>
+          <CardContent className="px-6 md:px-8">
+            <form className="space-y-6" onSubmit={handleSubmit} noValidate>
               {formError ? (
                 <div
                   role="alert"
@@ -544,7 +544,7 @@ export function ListingForm({ mode, listingId }: ListingFormProps) {
                     aria-describedby={
                       errors.categoryId ? "category-error" : undefined
                     }
-                    className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/40"
+                    className="h-11 w-full rounded-lg border border-input bg-background px-3.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/40"
                   >
                     <option value="">Choose a category</option>
                     {categories.map((category) => (
@@ -663,7 +663,7 @@ export function ListingForm({ mode, listingId }: ListingFormProps) {
                 </div>
                 <label
                   htmlFor="listing-photos"
-                  className={`flex min-h-16 cursor-pointer items-center justify-center gap-3 rounded-lg border border-dashed border-input bg-muted/40 px-4 py-3 text-center transition-colors hover:bg-muted ${
+                  className={`flex min-h-16 cursor-pointer items-center justify-center gap-3 rounded-lg border border-dashed border-input bg-muted/40 p-5 text-center transition-colors hover:bg-muted ${
                     isUploading || images.length >= 5
                       ? "pointer-events-none opacity-60"
                       : ""
@@ -710,7 +710,7 @@ export function ListingForm({ mode, listingId }: ListingFormProps) {
                           className="size-full object-cover"
                         />
                         {index === 0 ? (
-                          <span className="absolute bottom-1 left-1 rounded bg-background/90 px-1.5 py-0.5 text-[10px] font-semibold">
+                          <span className="absolute bottom-1 left-1 rounded bg-background/90 px-1.5 py-0.5 text-xs font-semibold">
                             Cover
                           </span>
                         ) : null}
@@ -736,10 +736,11 @@ export function ListingForm({ mode, listingId }: ListingFormProps) {
                 ) : null}
               </section>
 
-              <div className="flex flex-col-reverse gap-3 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-between">
+              <div className="mt-8 flex flex-col-reverse gap-3 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-between">
                 <Button
                   type="button"
                   variant="outline"
+                  className="h-11 px-5"
                   render={<Link href="/dashboard/seller/listings" />}
                 >
                   <ArrowLeft className="size-4" />
@@ -753,7 +754,7 @@ export function ListingForm({ mode, listingId }: ListingFormProps) {
                     isLoading ||
                     categories.length === 0
                   }
-                  className="w-full sm:w-auto"
+                  className="h-11 w-full px-5 sm:w-auto"
                 >
                   {isSubmitting ? (
                     <LoaderCircle className="size-4 animate-spin" />
@@ -786,20 +787,20 @@ export function ListingForm({ mode, listingId }: ListingFormProps) {
                 </p>
               </CardHeader>
               <CardContent className="space-y-3 text-sm">
-                <p className="flex gap-2">
+                <p className="flex gap-2 py-1">
                   <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-primary" />
                   Use a clear title and honest description.
                 </p>
-                <p className="flex gap-2">
+                <p className="flex gap-2 py-1">
                   <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-primary" />
                   Add at least one photo, up to five.
                 </p>
-                <p className="flex gap-2">
+                <p className="flex gap-2 py-1">
                   <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-primary" />
                   Set a fair price and pickup location.
                 </p>
                 {Object.values(errors).some(Boolean) ? (
-                  <p className="flex gap-2 rounded-lg bg-destructive/5 p-2 text-destructive">
+                  <p className="flex gap-2 rounded-lg bg-destructive/5 p-2 py-1 text-destructive">
                     <AlertCircle className="mt-0.5 size-4 shrink-0" />
                     Please resolve the highlighted validation messages.
                   </p>
@@ -807,7 +808,7 @@ export function ListingForm({ mode, listingId }: ListingFormProps) {
               </CardContent>
             </Card>
             <Card className="rounded-xl border-primary/15 bg-primary/5 shadow-none">
-              <CardContent className="flex gap-3 p-4">
+              <CardContent className="flex gap-3 p-5">
                 <ShieldCheck className="size-5 shrink-0 text-primary" />
                 <div>
                   <p className="text-sm font-semibold">Quick approval review</p>

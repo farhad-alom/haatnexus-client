@@ -124,7 +124,6 @@ export function LoginForm({ googleEnabled }: LoginFormProps) {
       } else {
         router.push("/");
       }
-      router.refresh();
     } catch (error) {
       const message =
         error instanceof Error ? error.message : "Unable to sign in. Please try again.";
