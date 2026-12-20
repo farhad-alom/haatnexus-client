@@ -106,11 +106,66 @@ export interface AdminStats {
   sellerApplicationApprovalTrend: Array<{ month: string; approvals: number }>
 }
 
+export interface AdminListing {
+  _id: string
+  title: string
+  description: string
+  images: string[]
+  price: number
+  categoryId: string
+  condition: string
+  location: string
+  status: string
+  isFeatured?: boolean
+  createdAt: string
+  seller: {
+    name: string
+    businessName?: string
+    image?: string
+    location?: string
+  } | null
+  category: { _id: string; name: string } | null
+}
+
+export interface AdminListingsPage {
+  items: AdminListing[]
+  total: number
+  page: number
+  totalPages: number
+}
+
+export interface AdminCategory {
+  _id: string
+  name: string
+  description: string
+  image: string
+  isActive: boolean
+  listingCount?: number
+  createdAt?: string
+}
+
+export interface AdminCategoryInput {
+  name: string
+  description: string
+  image: string
+  isActive: boolean
+}
+
 // admin token-সহ API request পাঠিয়ে response data যাচাই করা হয়।
 async function requestAdminApi<T>(
   path: string,
+  init?: RequestInit,
+): Promise<T>
+async function requestAdminApi(
+  path: string,
+  init: RequestInit,
+  allowNoData: true,
+): Promise<void>
+async function requestAdminApi<T>(
+  path: string,
   init: RequestInit = {},
-): Promise<T> {
+  allowNoData = false,
+): Promise<T | void> {
   const token = await getListingApiToken()
   const headers = new Headers(init.headers)
   headers.set("Authorization", `Bearer ${token}`)
@@ -125,6 +180,9 @@ async function requestAdminApi<T>(
   })
   const result = await readListingApiResponse<T>(response)
   if (result.data === undefined) {
+    if (allowNoData) {
+      return
+    }
     throw new Error("The server returned an incomplete admin response.")
   }
   return result.data
@@ -133,6 +191,122 @@ async function requestAdminApi<T>(
 // admin statistics API-র response আনা হয়।
 export async function getAdminStats(): Promise<AdminStats> {
   return requestAdminApi<AdminStats>("/stats/admin")
+}
+
+// admin listing-গুলো search, filter, sort ও pagination দিয়ে আনা হয়।
+export async function getAdminListings(
+  search: string,
+  status: string,
+  sort: string,
+  page: number,
+  limit: number,
+): Promise<AdminListingsPage> {
+  const query = new URLSearchParams({
+    page: String(page),
+    limit: String(limit),
+    sort,
+  })
+  if (search.trim()) {
+    query.set("search", search.trim())
+  }
+  if (status) {
+    query.set("status", status)
+  }
+
+  const result = await requestAdminApi<unknown>(
+    `/listings/admin/all?${query.toString()}`,
+  )
+  if (!isAdminListingsPage(result)) {
+    throw new Error("The server returned invalid admin listings.")
+  }
+  return result
+}
+
+// admin listing moderation action server-এ পাঠানো হয়।
+export async function reviewAdminListing(
+  listingId: string,
+  action: "approve" | "reject" | "feature",
+): Promise<void> {
+  await requestAdminApi<unknown>(
+    `/listings/${encodeURIComponent(listingId)}/${action}`,
+    { method: "PATCH" },
+  )
+}
+
+// admin listing-কে marketplace থেকে soft delete করা হয়।
+export async function removeAdminListing(listingId: string): Promise<void> {
+  await requestAdminApi(
+    `/listings/${encodeURIComponent(listingId)}/admin`,
+    { method: "DELETE" },
+    true,
+  )
+}
+
+// inactive-সহ সব category admin-এর জন্য আনা হয়।
+export async function getAdminCategories(): Promise<AdminCategory[]> {
+  const result = await requestAdminApi<unknown>("/categories?all=true")
+  if (!Array.isArray(result) || !result.every(isAdminCategory)) {
+    throw new Error("The server returned invalid categories.")
+  }
+  return result
+}
+
+// নতুন category server-এ তৈরি করা হয়।
+export async function createAdminCategory(
+  input: AdminCategoryInput,
+): Promise<AdminCategory> {
+  const result = await requestAdminApi<unknown>("/categories", {
+    method: "POST",
+    body: JSON.stringify(input),
+  })
+  if (!isAdminCategory(result)) {
+    throw new Error("The server returned invalid category data.")
+  }
+  return result
+}
+
+// নির্বাচিত category-র তথ্য server-এ হালনাগাদ করা হয়।
+export async function updateAdminCategory(
+  categoryId: string,
+  input: AdminCategoryInput,
+): Promise<AdminCategory> {
+  const result = await requestAdminApi<unknown>(
+    `/categories/${encodeURIComponent(categoryId)}`,
+    { method: "PATCH", body: JSON.stringify(input) },
+  )
+  if (!isAdminCategory(result)) {
+    throw new Error("The server returned invalid category data.")
+  }
+  return result
+}
+
+// listing থাকা category মুছে দেওয়ার অনুরোধ server-এ পাঠানো হয়।
+export async function deleteAdminCategory(categoryId: string): Promise<void> {
+  await requestAdminApi(
+    `/categories/${encodeURIComponent(categoryId)}`,
+    { method: "DELETE" },
+    true,
+  )
+}
+
+// category image-কে upload service-এ পাঠিয়ে public URL পাওয়া হয়।
+export async function uploadAdminCategoryImage(
+  image: string,
+): Promise<string> {
+  const result = await requestAdminApi<unknown>("/upload", {
+    method: "POST",
+    body: JSON.stringify({ image }),
+  })
+  if (
+    typeof result !== "object" ||
+    result === null ||
+    !("url" in result) ||
+    typeof result.url !== "string" ||
+    !result.url
+  ) {
+    throw new Error("The server returned an invalid image URL.")
+  }
+  return result.url
 }
 
 // search ও pagination দিয়ে user list আনা হয়।
@@ -260,5 +434,78 @@ function isAdminSellerApplication(
       application.status === "approved" ||
       application.status === "rejected") &&
     typeof application.createdAt === "string"
+  )
+}
+
+// admin listing page-এর API response হাতে যাচাই করা হয়।
+function isAdminListingsPage(value: unknown): value is AdminListingsPage {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    return false
+  }
+  const page = value as Record<string, unknown>
+  return (
+    Array.isArray(page.items) &&
+    page.items.every(isAdminListing) &&
+    typeof page.total === "number" &&
+    typeof page.page === "number" &&
+    typeof page.totalPages === "number"
+  )
+}
+
+// admin listing row-এর প্রয়োজনীয় field-গুলো যাচাই করা হয়।
+function isAdminListing(value: unknown): value is AdminListing {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    return false
+  }
+  const listing = value as Record<string, unknown>
+  return (
+    typeof listing._id === "string" &&
+    typeof listing.title === "string" &&
+    typeof listing.description === "string" &&
+    Array.isArray(listing.images) &&
+    listing.images.every((image) => typeof image === "string") &&
+    typeof listing.price === "number" &&
+    typeof listing.categoryId === "string" &&
+    typeof listing.condition === "string" &&
+    typeof listing.location === "string" &&
+    typeof listing.status === "string" &&
+    typeof listing.createdAt === "string" &&
+    (typeof listing.isFeatured === "boolean" ||
+      listing.isFeatured === undefined) &&
+    isAdminListingReference(listing.seller, "name") &&
+    isAdminListingReference(listing.category, "_id", "name")
+  )
+}
+
+// listing-এর seller ও category reference-এর shape যাচাই করা হয়।
+function isAdminListingReference(
+  value: unknown,
+  ...requiredFields: string[]
+): boolean {
+  if (value === null) {
+    return true
+  }
+  if (typeof value !== "object" || Array.isArray(value)) {
+    return false
+  }
+  const reference = value as Record<string, unknown>
+  return requiredFields.every((field) => typeof reference[field] === "string")
+}
+
+// category API response-এর প্রয়োজনীয় field-গুলো যাচাই করা হয়।
+function isAdminCategory(value: unknown): value is AdminCategory {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    return false
+  }
+  const category = value as Record<string, unknown>
+  return (
+    typeof category._id === "string" &&
+    typeof category.name === "string" &&
+    typeof category.description === "string" &&
+    typeof category.image === "string" &&
+    typeof category.isActive === "boolean" &&
+    (category.listingCount === undefined ||
+      typeof category.listingCount === "number") &&
+    (category.createdAt === undefined || typeof category.createdAt === "string")
   )
 }
