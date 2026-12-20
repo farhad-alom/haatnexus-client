@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { toast } from "sonner";
+import { BrandIcon } from "@/components/shared/BrandIcons";
 import { Container } from "@/components/shared/Container";
 import { Logo } from "@/components/shared/Logo";
 import { Button } from "@/components/ui/button";
@@ -21,33 +22,6 @@ const companyLinks = [
   { href: "/contact", label: "Contact" },
   { href: "/terms", label: "Terms & Conditions" },
 ];
-
-// সোশ্যাল আইকন (X এর নতুন লোগো inline SVG)
-function XIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4 fill-current">
-      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-    </svg>
-  );
-}
-
-// Facebook আইকন
-function FacebookIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4 fill-current">
-      <path d="M22 12.06C22 6.5 17.52 2 12 2S2 6.5 2 12.06c0 5.02 3.66 9.18 8.44 9.94v-7.03H7.9v-2.91h2.54V9.85c0-2.52 1.49-3.92 3.78-3.92 1.1 0 2.24.2 2.24.2v2.47H15.2c-1.24 0-1.63.78-1.63 1.58v1.88h2.78l-.44 2.91h-2.34V20A10 10 0 0 0 22 12.06z" />
-    </svg>
-  );
-}
-
-// Instagram আইকন
-function InstagramIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4 fill-current">
-      <path d="M7.5 2h9A5.5 5.5 0 0 1 22 7.5v9a5.5 5.5 0 0 1-5.5 5.5h-9A5.5 5.5 0 0 1 2 16.5v-9A5.5 5.5 0 0 1 7.5 2zm0 2A3.5 3.5 0 0 0 4 7.5v9A3.5 3.5 0 0 0 7.5 20h9a3.5 3.5 0 0 0 3.5-3.5v-9A3.5 3.5 0 0 0 16.5 4h-9zm10.25 1.5a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5zM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6z" />
-    </svg>
-  );
-}
 
 // ফুটার কম্পোনেন্ট
 export function Footer() {
@@ -86,7 +60,7 @@ export function Footer() {
                 aria-label="X"
                 className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-background text-muted-foreground transition-colors hover:border-primary/30 hover:text-primary"
               >
-                <XIcon />
+                <BrandIcon name="x" className="h-4 w-4 fill-current" />
               </a>
               <a
                 href="https://facebook.com"
@@ -95,7 +69,10 @@ export function Footer() {
                 aria-label="Facebook"
                 className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-background text-muted-foreground transition-colors hover:border-primary/30 hover:text-primary"
               >
-                <FacebookIcon />
+                <BrandIcon
+                  name="facebook"
+                  className="h-4 w-4 fill-current"
+                />
               </a>
               <a
                 href="https://instagram.com"
@@ -104,7 +81,10 @@ export function Footer() {
                 aria-label="Instagram"
                 className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-background text-muted-foreground transition-colors hover:border-primary/30 hover:text-primary"
               >
-                <InstagramIcon />
+                <BrandIcon
+                  name="instagram"
+                  className="h-4 w-4 fill-current"
+                />
               </a>
             </div>
           </div>
