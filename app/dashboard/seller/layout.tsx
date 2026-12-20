@@ -6,7 +6,7 @@ import {
   DashboardShell,
   DashboardShellSkeleton,
 } from "@/components/dashboard/DashboardShell";
-import { SellerStatusPanel } from "@/components/dashboard/SellerStatusPanel";
+import { SellerApplicationFlow } from "@/components/dashboard/SellerApplicationFlow";
 import { authClient } from "@/lib/auth-client";
 
 const allowedRoles: Array<"user" | "seller" | "admin"> = ["seller"];
@@ -22,7 +22,7 @@ function SellerDashboardContent({ children }: { children: ReactNode }) {
   const sellerStatus = user?.sellerStatus;
 
   if (sellerStatus !== "approved") {
-    return <SellerStatusPanel status={sellerStatus} />;
+    return <SellerApplicationFlow mode="seller" />;
   }
 
   return <>{children}</>;

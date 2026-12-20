@@ -107,7 +107,15 @@ export function LoginForm({ googleEnabled }: LoginFormProps) {
 
       // ইউজারের রোল অনুযায়ী ড্যাশবোর্ডে রিডাইরেক্ট
       const user = data?.user as AuthUserSummary | undefined;
-      if (user?.role === "admin") {
+      const callbackURL = new URLSearchParams(window.location.search).get(
+        "callbackURL",
+      );
+      if (
+        user?.role === "user" &&
+        callbackURL === "/dashboard/user/become-seller"
+      ) {
+        router.push(callbackURL);
+      } else if (user?.role === "admin") {
         router.push("/dashboard/admin");
       } else if (user?.role === "seller") {
         router.push("/dashboard/seller");
