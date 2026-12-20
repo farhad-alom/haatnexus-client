@@ -1,4 +1,6 @@
 export type CatalogCondition = "new" | "like-new" | "used" | "refurbished"
+export type CatalogListingStatus =
+  "pending" | "approved" | "rejected" | "sold" | "active"
 
 export interface PublicCategory {
   _id: string
@@ -23,6 +25,12 @@ export interface PublicListing {
     image?: string
     location?: string
   } | null
+}
+
+export interface PublicListingDetails extends PublicListing {
+  sellerId: string
+  status: CatalogListingStatus
+  views: number
 }
 
 export interface PublicListingsPage {
@@ -133,9 +141,35 @@ function isPublicListing(value: unknown): value is PublicListing {
     (typeof value.seller === "object" &&
       value.seller !== null &&
       "name" in value.seller &&
-      typeof value.seller.name === "string")
+      typeof value.seller.name === "string" &&
+      (!("businessName" in value.seller) ||
+        typeof value.seller.businessName === "string") &&
+      (!("image" in value.seller) || typeof value.seller.image === "string") &&
+      (!("location" in value.seller) ||
+        typeof value.seller.location === "string"))
 
   return validCategory && validSeller
+}
+
+// listing details-এর status, owner, এবং view count যাচাই করা হয়।
+function isPublicListingDetails(value: unknown): value is PublicListingDetails {
+  if (!isPublicListing(value)) {
+    return false
+  }
+
+  return (
+    "sellerId" in value &&
+    typeof value.sellerId === "string" &&
+    "status" in value &&
+    (value.status === "pending" ||
+      value.status === "approved" ||
+      value.status === "rejected" ||
+      value.status === "sold" ||
+      value.status === "active") &&
+    "views" in value &&
+    typeof value.views === "number" &&
+    Number.isFinite(value.views)
+  )
 }
 
 // listing page-এর pagination data যাচাই করা হয়।
@@ -185,6 +219,41 @@ export async function getPublicListings(
   const data = await readApiData(response)
   if (!isPublicListingsPage(data)) {
     throw new Error("The server returned invalid listings.")
+  }
+  return data
+}
+
+// optional JWT পাঠিয়ে public অথবা নিজের pending listing-এর details আনা হয়।
+export async function getPublicListingDetails(
+  id: string,
+  token?: string,
+  signal?: AbortSignal
+): Promise<PublicListingDetails | null> {
+  if (!/^[a-f\d]{24}$/i.test(id)) {
+    return null
+  }
+
+  const headers: Record<string, string> = {}
+  if (token) {
+    headers.Authorization = `Bearer ${token}`
+  }
+
+  const response = await fetch(
+    `${API_BASE_URL}/api/listings/${encodeURIComponent(id)}`,
+    {
+      headers,
+      signal,
+      cache: "no-store",
+    }
+  )
+
+  if (response.status === 404) {
+    return null
+  }
+
+  const data = await readApiData(response)
+  if (!isPublicListingDetails(data)) {
+    throw new Error("The server returned invalid listing details.")
   }
   return data
 }
