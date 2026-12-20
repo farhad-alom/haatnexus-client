@@ -27,6 +27,7 @@ interface OrderActionsProps {
   onUpdated: () => void
   compact?: boolean
   hasReview?: boolean
+  showReviewAction?: boolean
 }
 
 // order state অনুযায়ী buyer-এর অনুমোদিত action দেখানো হয়।
@@ -35,6 +36,7 @@ export function OrderActions({
   onUpdated,
   compact = false,
   hasReview = false,
+  showReviewAction = true,
 }: OrderActionsProps) {
   const [isUpdating, setIsUpdating] = useState(false)
   const [cancelDialogOpen, setCancelDialogOpen] = useState(false)
@@ -85,7 +87,7 @@ export function OrderActions({
           Mark Delivered
         </Button>
       ) : null}
-      {order.status === "delivered" && !hasReview ? (
+      {showReviewAction && order.status === "delivered" && !hasReview ? (
         <Button
           nativeButton={false}
           size="sm"

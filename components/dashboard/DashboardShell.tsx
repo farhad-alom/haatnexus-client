@@ -80,11 +80,12 @@ function DashboardNavigation({
 }) {
   const menuItems = dashboardMenu[role]
   const currentItem = getCurrentItem(pathname, menuItems)
+  const compact = role !== "admin"
 
   return (
     <nav
       aria-label={`${getDashboardLabel(role)} navigation`}
-      className={`min-h-0 flex-1 overflow-y-auto ${role === "user" ? "p-2" : "p-4"}`}
+      className={`min-h-0 flex-1 overflow-y-auto ${compact ? "p-2" : "p-4"}`}
     >
       <ul className="flex flex-col gap-1">
         {menuItems.map((item) => {
@@ -101,9 +102,9 @@ function DashboardNavigation({
                   isActive
                     ? "bg-primary/10 text-primary dark:bg-primary/25 dark:text-primary-foreground"
                     : "text-sidebar-foreground hover:bg-sidebar-accent"
-                } ${role === "user" ? "gap-2 px-2 text-xs" : "text-sm"}`}
+                } ${compact ? "gap-2 px-2 text-xs" : "text-sm"}`}
               >
-                <Icon className={`shrink-0 ${role === "user" ? "size-4" : "size-5"}`} />
+                <Icon className={`shrink-0 ${compact ? "size-4" : "size-5"}`} />
                 <span>{item.label}</span>
               </Link>
             </li>
@@ -157,7 +158,7 @@ function DesktopSidebar({
   onLogout: () => void
 }) {
   return (
-    <aside className={`sticky top-0 hidden h-svh shrink-0 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground lg:flex ${role === "user" ? "w-40" : "w-64"}`}>
+    <aside className={`sticky top-0 hidden h-svh shrink-0 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground lg:flex ${role === "admin" ? "w-64" : "w-40"}`}>
       <div className="flex h-16 shrink-0 items-center gap-3 border-b border-sidebar-border px-2">
         <div className="flex size-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
           <Store className="size-5" />
@@ -170,7 +171,7 @@ function DesktopSidebar({
         </div>
       </div>
       <DashboardNavigation role={role} pathname={pathname} />
-      <DashboardSidebarFooter onLogout={onLogout} compact={role === "user"} />
+      <DashboardSidebarFooter onLogout={onLogout} compact={role !== "admin"} />
     </aside>
   )
 }
@@ -179,7 +180,7 @@ function DesktopSidebar({
 export function DashboardShellSkeleton({ role }: { role: DashboardRole }) {
   return (
     <div className="flex min-h-svh bg-background">
-      <aside className={`hidden shrink-0 flex-col border-r border-border bg-card lg:flex ${role === "user" ? "w-40" : "w-64"}`}>
+      <aside className={`hidden shrink-0 flex-col border-r border-border bg-card lg:flex ${role === "admin" ? "w-64" : "w-40"}`}>
         <div className="flex h-16 shrink-0 items-center gap-3 border-b border-border px-2">
           <Skeleton className="size-9 rounded-lg" />
           <div className="space-y-2">
@@ -286,7 +287,7 @@ export function DashboardShell({ role, children }: DashboardShellProps) {
                     onNavigate={() => setMobileMenuOpen(false)}
                   />
                   <DashboardSidebarFooter
-                    compact={role === "user"}
+                    compact={role !== "admin"}
                     onNavigate={() => setMobileMenuOpen(false)}
                     onLogout={() => {
                       setMobileMenuOpen(false)

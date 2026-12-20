@@ -88,7 +88,16 @@ function formatTimelineDate(value: string) {
 }
 
 // একটি buyer order-এর সম্পূর্ণ details, timeline এবং action দেখানো হয়।
-export function BuyerOrderDetails({ orderId }: { orderId: string }) {
+interface BuyerOrderDetailsProps {
+  orderId: string
+  ordersPath?: string
+}
+
+export function BuyerOrderDetails({
+  orderId,
+  ordersPath = "/dashboard/user/orders",
+}: BuyerOrderDetailsProps) {
+  const isSellerPurchases = ordersPath.startsWith("/dashboard/seller/")
   const [order, setOrder] = useState<BuyerOrder | null>(null)
   const [hasReview, setHasReview] = useState(false)
   const [error, setError] = useState("")
@@ -135,7 +144,7 @@ export function BuyerOrderDetails({ orderId }: { orderId: string }) {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <DashboardPageHeader title={`Order #${order._id.slice(-6).toUpperCase()}`} description="Order details, payment summary, and delivery progress." />
         <div className="flex flex-wrap gap-2">
-          <Button nativeButton={false} variant="outline" render={<Link href="/dashboard/user/orders" />}>
+          <Button nativeButton={false} variant="outline" render={<Link href={ordersPath} />}>
             <ArrowLeft className="size-4" /> Back to My Orders
           </Button>
           {order.paymentStatus === "paid" ? (
@@ -143,7 +152,12 @@ export function BuyerOrderDetails({ orderId }: { orderId: string }) {
               <Receipt className="size-4" /> Download Receipt
             </Button>
           ) : null}
-          <OrderActions order={order} onUpdated={() => void reload()} hasReview={hasReview} />
+          <OrderActions
+            order={order}
+            onUpdated={() => void reload()}
+            hasReview={hasReview}
+            showReviewAction={!isSellerPurchases}
+          />
         </div>
       </div>
       <div className="grid items-start gap-5 lg:grid-cols-3">

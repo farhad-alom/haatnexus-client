@@ -33,8 +33,15 @@ import { formatDate } from "@/components/dashboard/buyer/BuyerOverview"
 
 const moneyFormatter = new Intl.NumberFormat("en-BD", { maximumFractionDigits: 0 })
 
+interface BuyerOrdersProps {
+  ordersPath?: string
+}
+
 // buyer order list, search, filter এবং action দেখানো হয়।
-export function BuyerOrders() {
+export function BuyerOrders({
+  ordersPath = "/dashboard/user/orders",
+}: BuyerOrdersProps) {
+  const isSellerPurchases = ordersPath.startsWith("/dashboard/seller/")
   const [orders, setOrders] = useState<BuyerOrder[] | null>(null)
   const [reviewedOrders, setReviewedOrders] = useState<Set<string>>(new Set())
   const [error, setError] = useState("")
@@ -82,8 +89,12 @@ export function BuyerOrders() {
   return (
     <div className="space-y-6">
       <DashboardPageHeader
-        title="Purchase History"
-        description="Track delivery progress, confirm receipt, and review sellers."
+        title={isSellerPurchases ? "Orders Placed as a Buyer" : "Purchase History"}
+        description={
+          isSellerPurchases
+            ? "Items you have purchased from other HaatNexus sellers."
+            : "Track delivery progress, confirm receipt, and review sellers."
+        }
       />
       {error ? (
         <ErrorMessage title="Could not load your orders" message={error} onRetry={() => setRetry((value) => value + 1)} />
@@ -161,8 +172,14 @@ export function BuyerOrders() {
                       <TableCell>{formatDate(order.createdAt)}</TableCell>
                       <TableCell className="min-w-48 text-right">
                         <div className="flex flex-col items-end gap-2">
-                          <Button nativeButton={false} size="sm" variant="outline" render={<Link href={`/dashboard/user/orders/${order._id}`} />}>View Details</Button>
-                          <OrderActions order={order} onUpdated={() => void reload()} compact hasReview={reviewedOrders.has(order._id)} />
+                          <Button nativeButton={false} size="sm" variant="outline" render={<Link href={`${ordersPath}/${encodeURIComponent(order._id)}`} />}>View Details</Button>
+                          <OrderActions
+                            order={order}
+                            onUpdated={() => void reload()}
+                            compact
+                            hasReview={reviewedOrders.has(order._id)}
+                            showReviewAction={!isSellerPurchases}
+                          />
                         </div>
                       </TableCell>
                     </TableRow>
