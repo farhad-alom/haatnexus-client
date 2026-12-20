@@ -3,30 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
-import {
-  ArrowLeft,
-  Bell,
-  ChevronRight,
-  CreditCard,
-  FolderTree,
-  Heart,
-  LayoutDashboard,
-  LogOut,
-  Menu,
-  Package,
-  PanelLeftClose,
-  PanelLeftOpen,
-  PlusCircle,
-  Receipt,
-  ShieldCheck,
-  ShoppingBag,
-  Star,
-  Store,
-  TrendingUp,
-  User,
-  Users,
-  type LucideIcon,
-} from "lucide-react";
+import { ArrowLeft, Bell, LogOut, Menu, Store } from "lucide-react";
 import { toast } from "sonner";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -35,337 +12,334 @@ import {
   SheetContent,
   SheetHeader,
   SheetTitle,
-  SheetTrigger,
 } from "@/components/ui/sheet";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  dashboardMenu,
+  type DashboardMenuItem,
+  type DashboardRole,
+} from "@/lib/dashboard-menu";
 import { authClient } from "@/lib/auth-client";
-import { cn } from "@/lib/utils";
-
-export type DashboardIconName =
-  | "dashboard"
-  | "orders"
-  | "reviews"
-  | "wishlist"
-  | "become-seller"
-  | "profile"
-  | "listings"
-  | "create-listing"
-  | "sales"
-  | "purchases"
-  | "users"
-  | "sellers"
-  | "categories"
-  | "transactions";
-
-export interface DashboardMenuItem {
-  href: string;
-  label: string;
-  icon: DashboardIconName;
-}
 
 interface DashboardShellProps {
-  dashboardTitle: string;
-  menuItems: DashboardMenuItem[];
+  role: DashboardRole;
   children: ReactNode;
 }
 
-interface SessionUserInfo {
+interface DashboardSessionUser {
   name?: string | null;
-  email?: string | null;
   image?: string | null;
 }
 
-const iconMap: Record<DashboardIconName, LucideIcon> = {
-  dashboard: LayoutDashboard,
-  orders: ShoppingBag,
-  reviews: Star,
-  wishlist: Heart,
-  "become-seller": Store,
-  profile: User,
-  listings: Package,
-  "create-listing": PlusCircle,
-  sales: TrendingUp,
-  purchases: Receipt,
-  users: Users,
-  sellers: ShieldCheck,
-  categories: FolderTree,
-  transactions: CreditCard,
-};
-
-// নামের আদ্যক্ষর বের করার হেল্পার
-function getInitials(name?: string | null): string {
-  const parts = (name || "HN").trim().split(/\s+/);
-  if (parts.length === 1) {
-    return parts[0].slice(0, 2).toUpperCase();
+// ভূমিকা অনুযায়ী সাইডবারে দেখানো নাম নির্ধারণ করা হয়।
+function getDashboardLabel(role: DashboardRole): string {
+  if (role === "seller") {
+    return "Seller Dashboard";
   }
-  return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+  if (role === "admin") {
+    return "Admin Dashboard";
+  }
+  return "Buyer Dashboard";
 }
 
-// সব রোলের জন্য শেয়ার্ড ড্যাশবোর্ড শেল (সাইডবার + হেডার + মেইন এরিয়া)
-export function DashboardShell({
-  dashboardTitle,
-  menuItems,
-  children,
-}: DashboardShellProps) {
+// নাম থেকে প্রোফাইলের fallback আদ্যক্ষর তৈরি করা হয়।
+function getInitials(name: string): string {
+  const words = name.trim().split(/\s+/).filter(Boolean);
+  if (words.length > 1) {
+    return `${words[0][0]}${words[1][0]}`.toUpperCase();
+  }
+  return (words[0] || "HN").slice(0, 2).toUpperCase();
+}
+
+// বর্তমান URL-এর সঙ্গে সবচেয়ে নির্দিষ্ট মেনু আইটেম মেলানো হয়।
+function getCurrentItem(
+  pathname: string,
+  items: DashboardMenuItem[],
+): DashboardMenuItem | undefined {
+  const matches = items.filter((item) => {
+    if (item.label === "Overview") {
+      return pathname === item.href;
+    }
+    return pathname === item.href || pathname.startsWith(`${item.href}/`);
+  });
+
+  return matches.sort((first, second) => second.href.length - first.href.length)[0];
+}
+
+// লিংকগুলো দিয়ে ভূমিকা-ভিত্তিক মেনু তৈরি করা হয়।
+function DashboardNavigation({
+  role,
+  pathname,
+  onNavigate,
+}: {
+  role: DashboardRole;
+  pathname: string;
+  onNavigate?: () => void;
+}) {
+  const menuItems = dashboardMenu[role];
+  const currentItem = getCurrentItem(pathname, menuItems);
+
+  return (
+    <nav aria-label={`${getDashboardLabel(role)} navigation`} className="p-3">
+      <ul className="flex flex-col gap-1">
+        {menuItems.map((item) => {
+          const Icon = item.icon;
+          const isActive = currentItem?.href === item.href;
+
+          return (
+            <li key={item.href}>
+              <Link
+                href={item.href}
+                onClick={onNavigate}
+                aria-current={isActive ? "page" : undefined}
+                className={`flex min-h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors ${
+                  isActive
+                    ? "bg-primary/10 text-primary"
+                    : "text-sidebar-foreground hover:bg-sidebar-accent"
+                }`}
+              >
+                <Icon className="size-4 shrink-0" />
+                <span>{item.label}</span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}
+
+// সাইডবারের নিচে বাজারে ফেরার লিংক ও লগআউট রাখা হয়।
+function DashboardSidebarFooter({
+  onLogout,
+  onNavigate,
+}: {
+  onLogout: () => void;
+  onNavigate?: () => void;
+}) {
+  return (
+    <div className="mt-auto border-t border-sidebar-border p-3">
+      <Link
+        href="/"
+        onClick={onNavigate}
+        className="flex min-h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium text-sidebar-foreground hover:bg-sidebar-accent"
+      >
+        <ArrowLeft className="size-4" />
+        <span>Back to Marketplace</span>
+      </Link>
+      <button
+        type="button"
+        onClick={onLogout}
+        className="flex min-h-10 w-full items-center gap-3 rounded-lg px-3 text-left text-sm font-medium text-destructive hover:bg-destructive/10"
+      >
+        <LogOut className="size-4" />
+        <span>Logout</span>
+      </button>
+    </div>
+  );
+}
+
+// ডেস্কটপ সাইডবারের ব্র্যান্ড ও নেভিগেশন দেখানো হয়।
+function DesktopSidebar({
+  role,
+  pathname,
+  onLogout,
+}: {
+  role: DashboardRole;
+  pathname: string;
+  onLogout: () => void;
+}) {
+  return (
+    <aside className="sticky top-0 hidden h-svh w-60 shrink-0 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground lg:flex">
+      <div className="flex min-h-[76px] items-center gap-3 border-b border-sidebar-border px-5">
+        <div className="flex size-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+          <Store className="size-5" />
+        </div>
+        <div className="min-w-0">
+          <p className="truncate text-sm font-semibold">HaatNexus</p>
+          <p className="truncate text-xs text-muted-foreground">
+            {getDashboardLabel(role)}
+          </p>
+        </div>
+      </div>
+      <DashboardNavigation role={role} pathname={pathname} />
+      <DashboardSidebarFooter onLogout={onLogout} />
+    </aside>
+  );
+}
+
+// সেশন লোড হওয়ার সময় ড্যাশবোর্ডের কাঠামোর skeleton দেখানো হয়।
+export function DashboardShellSkeleton({ role }: { role: DashboardRole }) {
+  return (
+    <div className="flex min-h-svh bg-background">
+      <aside className="hidden w-60 shrink-0 flex-col border-r border-border bg-card lg:flex">
+        <div className="flex h-[76px] items-center gap-3 border-b border-border px-5">
+          <Skeleton className="size-9 rounded-lg" />
+          <div className="space-y-2">
+            <Skeleton className="h-4 w-24" />
+            <Skeleton className="h-3 w-28" />
+          </div>
+        </div>
+        <div className="space-y-2 p-3">
+          {dashboardMenu[role].slice(0, 6).map((item) => (
+            <Skeleton key={item.href} className="h-10 w-full rounded-lg" />
+          ))}
+        </div>
+      </aside>
+      <div className="min-w-0 flex-1">
+        <header className="flex h-[76px] items-center justify-between border-b border-border bg-card px-4 sm:px-6">
+          <div className="flex items-center gap-3">
+            <Skeleton className="size-9 rounded-md lg:hidden" />
+            <div className="space-y-2">
+              <Skeleton className="h-5 w-28" />
+              <Skeleton className="h-3 w-40" />
+            </div>
+          </div>
+          <div className="flex items-center gap-3">
+            <Skeleton className="size-9 rounded-full" />
+            <Skeleton className="h-9 w-28 rounded-full" />
+          </div>
+        </header>
+        <main className="space-y-6 p-4 sm:p-6 lg:p-8">
+          <Skeleton className="h-9 w-64" />
+          <Skeleton className="h-4 w-full max-w-xl" />
+          <div className="grid gap-4 md:grid-cols-3">
+            <Skeleton className="h-28 rounded-xl" />
+            <Skeleton className="h-28 rounded-xl" />
+            <Skeleton className="h-28 rounded-xl" />
+          </div>
+        </main>
+      </div>
+    </div>
+  );
+}
+
+// নির্বাচিত ভূমিকার responsive dashboard shell দেখানো হয়।
+export function DashboardShell({ role, children }: DashboardShellProps) {
   const pathname = usePathname();
   const router = useRouter();
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const [desktopCollapsed, setDesktopCollapsed] = useState(false);
-
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { data: session } = authClient.useSession();
-  const currentUser = session?.user as SessionUserInfo | undefined;
 
-  // বর্তমান অ্যাক্টিভ মেনু আইটেম বের করা
-  const activeItem =
-    menuItems.find((item) => item.href === pathname) ||
-    menuItems.find(
-      (item, index) => index > 0 && pathname.startsWith(`${item.href}/`)
-    ) ||
-    menuItems[0];
+  const user = session?.user as DashboardSessionUser | undefined;
+  const userName = user?.name?.trim() || "Member";
+  const currentItem = getCurrentItem(pathname, dashboardMenu[role]);
+  const pageTitle = currentItem?.label || "Overview";
+  const dashboardLabel = getDashboardLabel(role);
 
-  const currentPageTitle = activeItem?.label || "Overview";
-
-  // লগআউট হ্যান্ডলার
+  // সেশন বন্ধ করে লগইন পেজে ফেরত পাঠানো হয়।
   async function handleLogout() {
     try {
       await authClient.signOut();
-      setMobileOpen(false);
-      toast.success("Logged out successfully");
-      router.push("/");
-      router.refresh();
+      toast.success("Logged out successfully.");
+      router.push("/login");
     } catch {
-      toast.error("Failed to log out. Please try again.");
+      toast.error("Could not log out. Please try again.");
     }
-  }
-
-  // লিংক অ্যাক্টিভ কিনা চেক
-  function isLinkActive(href: string, index: number): boolean {
-    if (index === 0) {
-      return pathname === href;
-    }
-    return pathname === href || pathname.startsWith(`${href}/`);
-  }
-
-  // ডেস্কটপ ও মোবাইল উভয় সাইডবারের ভেতরের নেভিগেশন
-  function renderSidebarNav(onNavigate?: () => void, collapsed = false) {
-    return (
-      <div className="flex h-full flex-col justify-between">
-        <div className="flex flex-col">
-          {/* ব্র্যান্ড হেডার */}
-          <div
-            className={cn(
-              "flex items-center border-b border-border py-4",
-              collapsed ? "justify-center px-2" : "justify-between px-5"
-            )}
-          >
-            <Link
-              href="/"
-              onClick={onNavigate}
-              title="HaatNexus"
-              className="flex items-center gap-2.5"
-            >
-              <svg width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true" className="shrink-0">
-                <rect width="36" height="36" rx="10" fill="#0F5C5C" />
-                <path
-                  d="M9 14.5L18 9L27 14.5V25.5C27 26.3284 26.3284 27 25.5 27H10.5C9.67157 27 9 26.3284 9 25.5V14.5Z"
-                  stroke="#FAF8F4"
-                  strokeWidth="2"
-                  strokeLinejoin="round"
-                />
-                <path
-                  d="M14 27V19.5H22V27"
-                  stroke="#FAF8F4"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                <circle cx="24" cy="12" r="3.5" fill="#D97706" stroke="#0F5C5C" strokeWidth="1.5" />
-              </svg>
-              {!collapsed ? (
-                <div className="flex flex-col">
-                  <span className="font-[family-name:var(--font-heading)] text-base font-bold tracking-tight text-foreground">
-                    Haat<span className="text-primary">Nexus</span>
-                  </span>
-                  <span className="text-xs text-muted-foreground">{dashboardTitle}</span>
-                </div>
-              ) : null}
-            </Link>
-          </div>
-
-          {/* নেভিগেশন লিংক তালিকা */}
-          <nav className="flex flex-col gap-1 p-3" aria-label={dashboardTitle}>
-            {menuItems.map((item, index) => {
-              const Icon = iconMap[item.icon];
-              const active = isLinkActive(item.href, index);
-
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={onNavigate}
-                  title={collapsed ? item.label : undefined}
-                  aria-label={item.label}
-                  aria-current={active ? "page" : undefined}
-                  className={cn(
-                    "flex items-center rounded-lg py-2.5 text-sm font-medium transition-colors",
-                    collapsed ? "justify-center px-2" : "gap-3 px-3.5",
-                    active
-                      ? "bg-primary/10 text-primary font-semibold"
-                      : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                  )}
-                >
-                  <Icon className="h-4 w-4 shrink-0" />
-                  {!collapsed ? <span>{item.label}</span> : null}
-                </Link>
-              );
-            })}
-          </nav>
-        </div>
-
-        {/* নিচের ফুটার লিংক (মার্কেটপ্লেস + লগআউট) */}
-        <div className="flex flex-col gap-1 border-t border-border p-3">
-          <Link
-            href="/"
-            onClick={onNavigate}
-            title={collapsed ? "Back to Marketplace" : undefined}
-            aria-label="Back to Marketplace"
-            className={cn(
-              "flex items-center rounded-lg py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
-              collapsed ? "justify-center px-2" : "gap-3 px-3.5"
-            )}
-          >
-            <ArrowLeft className="h-4 w-4 shrink-0" />
-            {!collapsed ? <span>Back to Marketplace</span> : null}
-          </Link>
-          <button
-            type="button"
-            onClick={handleLogout}
-            title={collapsed ? "Logout" : undefined}
-            aria-label="Logout"
-            className={cn(
-              "flex w-full items-center rounded-lg py-2.5 text-left text-sm font-medium text-destructive transition-colors hover:bg-destructive/10",
-              collapsed ? "justify-center px-2" : "gap-3 px-3.5"
-            )}
-          >
-            <LogOut className="h-4 w-4 shrink-0" />
-            {!collapsed ? <span>Logout</span> : null}
-          </button>
-        </div>
-      </div>
-    );
   }
 
   return (
-    <div className="flex min-h-screen bg-background text-foreground">
-      {/* ডেস্কটপ সাইডবার */}
-      <aside
-        className={cn(
-          "sticky top-0 h-screen shrink-0 border-r border-border bg-card transition-all duration-200 max-lg:hidden",
-          desktopCollapsed ? "w-20" : "w-64"
-        )}
-      >
-        {renderSidebarNav(undefined, desktopCollapsed)}
-      </aside>
+    <div className="flex min-h-svh bg-background">
+      <DesktopSidebar role={role} pathname={pathname} onLogout={handleLogout} />
 
-      {/* ডান পাশের মেইন কলাম */}
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* টপ হেডার */}
-        <header className="sticky top-0 z-20 flex items-center justify-between gap-4 border-b border-border bg-card px-4 py-3 lg:px-6">
-          <div className="flex items-center gap-3">
-            {/* ডেস্কটপ সাইডবার টগল বাটন */}
-            <Button
-              variant="outline"
-              size="icon"
-              onClick={() => setDesktopCollapsed((prev) => !prev)}
-              aria-label={desktopCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-              title={desktopCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-              className="max-lg:hidden"
-            >
-              {desktopCollapsed ? (
-                <PanelLeftOpen className="h-4 w-4" />
-              ) : (
-                <PanelLeftClose className="h-4 w-4" />
-              )}
-            </Button>
+        <header className="sticky top-0 z-30 flex min-h-[76px] items-center justify-between gap-3 border-b border-border bg-card px-4 sm:px-6">
+          <div className="flex min-w-0 items-center gap-3">
+            <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                aria-label="Open dashboard menu"
+                className="shrink-0 lg:hidden"
+                onClick={() => setMobileMenuOpen(true)}
+              >
+                <Menu className="size-4" />
+              </Button>
+              <SheetContent side="left" className="w-[18rem] p-0 lg:hidden">
+                <SheetHeader className="border-b border-sidebar-border px-5 py-5 text-left">
+                  <SheetTitle className="flex items-center gap-3">
+                    <span className="flex size-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+                      <Store className="size-5" />
+                    </span>
+                    <span className="flex flex-col items-start">
+                      <span>HaatNexus</span>
+                      <span className="text-xs font-normal text-muted-foreground">
+                        {dashboardLabel}
+                      </span>
+                    </span>
+                  </SheetTitle>
+                </SheetHeader>
+                <div className="flex min-h-0 flex-1 flex-col">
+                  <DashboardNavigation
+                    role={role}
+                    pathname={pathname}
+                    onNavigate={() => setMobileMenuOpen(false)}
+                  />
+                  <DashboardSidebarFooter
+                    onNavigate={() => setMobileMenuOpen(false)}
+                    onLogout={() => {
+                      setMobileMenuOpen(false);
+                      void handleLogout();
+                    }}
+                  />
+                </div>
+              </SheetContent>
+            </Sheet>
 
-            {/* মোবাইল মেনু শীট ট্রিগার */}
-            <div className="lg:hidden">
-              <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-                <SheetTrigger
-                  render={
-                    <Button variant="outline" size="icon" aria-label="Open dashboard menu">
-                      <Menu className="h-5 w-5" />
-                    </Button>
-                  }
-                />
-                <SheetContent side="left" className="w-72 p-0">
-                  <SheetHeader className="sr-only">
-                    <SheetTitle>{dashboardTitle}</SheetTitle>
-                  </SheetHeader>
-                  {renderSidebarNav(() => setMobileOpen(false))}
-                </SheetContent>
-              </Sheet>
-            </div>
-
-            <div className="flex flex-col">
-              <h1 className="font-[family-name:var(--font-heading)] text-lg font-bold text-foreground sm:text-xl">
-                {currentPageTitle}
+            <div className="min-w-0">
+              <h1 className="truncate font-heading text-base font-semibold text-foreground sm:text-lg">
+                {pageTitle}
               </h1>
               <nav
                 aria-label="Breadcrumb"
                 className="flex items-center gap-1 text-xs text-muted-foreground"
               >
-                <span>{dashboardTitle}</span>
-                <ChevronRight className="h-3.5 w-3.5" />
-                <span className="font-medium text-primary">{currentPageTitle}</span>
+                <span>{dashboardLabel}</span>
+                <span aria-hidden="true">&gt;</span>
+                <span className="truncate text-foreground">{pageTitle}</span>
               </nav>
             </div>
           </div>
 
-          {/* প্রোফাইল ও লগআউট অ্যাকশন */}
           <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-            <button
+            <Button
               type="button"
-              aria-label="Notifications (coming soon)"
-              title="Notifications — reserved slot"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-muted/40 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              variant="outline"
+              size="icon"
+              aria-label="Notifications"
+              title="Notifications"
+              className="rounded-full"
             >
-              <Bell className="h-4 w-4" />
-            </button>
-
-            <div className="inline-flex items-center gap-2 rounded-full border border-border bg-muted/40 py-1 pr-3 pl-1">
-              <Avatar size="default">
-                {currentUser?.image ? (
-                  <AvatarImage
-                    src={currentUser.image}
-                    alt={currentUser.name || "Member avatar"}
-                  />
-                ) : null}
+              <Bell className="size-4" />
+            </Button>
+            <div className="flex items-center gap-2 rounded-full border border-border bg-muted/40 p-1 sm:pr-3">
+              <Avatar className="size-7">
+                <AvatarImage src={user?.image || undefined} alt={userName} />
                 <AvatarFallback className="bg-primary text-xs font-semibold text-primary-foreground">
-                  {getInitials(currentUser?.name)}
+                  {getInitials(userName)}
                 </AvatarFallback>
               </Avatar>
-              <span className="max-w-32 truncate text-sm font-medium text-foreground max-sm:hidden">
-                {currentUser?.name || "Member"}
+              <span className="hidden max-w-36 truncate text-sm font-medium sm:inline">
+                {userName}
               </span>
             </div>
-
             <Button
+              type="button"
               variant="outline"
-              size="sm"
-              onClick={handleLogout}
+              size="icon"
               aria-label="Logout"
-              className="gap-1.5 text-destructive hover:bg-destructive/10 hover:text-destructive"
+              title="Logout"
+              onClick={handleLogout}
+              className="text-destructive hover:bg-destructive/10 hover:text-destructive sm:w-auto sm:px-3"
             >
-              <LogOut className="h-4 w-4" />
-              <span className="max-sm:hidden">Logout</span>
+              <LogOut className="size-4" />
+              <span className="hidden sm:inline">Logout</span>
             </Button>
           </div>
         </header>
 
-        {/* মূল কন্টেন্ট এরিয়া */}
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 lg:px-6 lg:py-8">
-          {children}
-        </main>
+        <main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
       </div>
     </div>
   );

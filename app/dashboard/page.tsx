@@ -2,41 +2,35 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { PageLoader } from "@/components/shared/PageLoader";
+import { DashboardShellSkeleton } from "@/components/dashboard/DashboardShell";
 import { authClient } from "@/lib/auth-client";
+import { getDashboardPath } from "@/lib/dashboard-menu";
 
 interface SessionUserRole {
   role?: string | null;
 }
 
-// রোল অনুযায়ী সঠিক ড্যাশবোর্ডে রিডাইরেক্ট করার পেজ
+// সাইন ইন করা ভূমিকার overview route-এ পাঠানো হয়।
 export default function DashboardRedirectPage() {
   const router = useRouter();
   const { data: session, isPending } = authClient.useSession();
+  const user = session?.user as SessionUserRole | undefined;
+  const role = user?.role;
+  const skeletonRole =
+    role === "admin" || role === "seller" ? role : "user";
 
   useEffect(() => {
     if (isPending) {
       return;
     }
 
-    const user = session?.user as SessionUserRole | undefined;
     if (!user) {
       router.replace("/login");
       return;
     }
 
-    if (user.role === "admin") {
-      router.replace("/dashboard/admin");
-      return;
-    }
+    router.replace(getDashboardPath(role));
+  }, [isPending, role, router, user]);
 
-    if (user.role === "seller") {
-      router.replace("/dashboard/seller");
-      return;
-    }
-
-    router.replace("/dashboard/user");
-  }, [isPending, session, router]);
-
-  return <PageLoader />;
+  return <DashboardShellSkeleton role={skeletonRole} />;
 }
