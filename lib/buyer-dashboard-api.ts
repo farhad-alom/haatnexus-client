@@ -141,6 +141,47 @@ export async function getBuyerOrder(id: string): Promise<BuyerOrder> {
   return result.data
 }
 
+// paid order-এর authenticated PDF receipt browser-এ download করা হয়।
+export async function downloadBuyerReceipt(orderId: string): Promise<void> {
+  const token = await getListingApiToken()
+  const response = await fetch(
+    `${LISTING_API_URL}/api/payments/${encodeURIComponent(orderId)}/receipt`,
+    {
+      headers: { Authorization: `Bearer ${token}`, Accept: "application/pdf" },
+      cache: "no-store",
+    },
+  )
+
+  if (!response.ok) {
+    let message = "Could not download the receipt."
+    try {
+      const result: unknown = await response.json()
+      if (
+        typeof result === "object" && result !== null && !Array.isArray(result) &&
+        "message" in result && typeof result.message === "string"
+      ) message = result.message
+    } catch {
+      // server response JSON না হলে default error দেখানো হয়।
+    }
+    throw new Error(message)
+  }
+
+  if (!response.headers.get("content-type")?.includes("application/pdf")) {
+    throw new Error("The server did not return a PDF receipt.")
+  }
+  const blob = await response.blob()
+  if (!blob.size) throw new Error("The downloaded receipt is empty.")
+
+  const objectUrl = URL.createObjectURL(blob)
+  const link = document.createElement("a")
+  link.href = objectUrl
+  link.download = `haatnexus-receipt-${orderId.slice(-8)}.pdf`
+  document.body.appendChild(link)
+  link.click()
+  link.remove()
+  window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000)
+}
+
 export async function deliverBuyerOrder(id: string): Promise<void> {
   await requestApi(`/orders/${encodeURIComponent(id)}/deliver`, { method: "PATCH" })
 }

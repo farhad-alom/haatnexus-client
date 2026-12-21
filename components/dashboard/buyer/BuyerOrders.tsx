@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react"
 import Link from "next/link"
-import { ArrowUpDown, Search, ShoppingBag } from "lucide-react"
+import { ArrowUpDown, Receipt, Search, ShoppingBag } from "lucide-react"
+import { toast } from "sonner"
 import { DashboardPageHeader } from "@/components/dashboard/DashboardPageHeader"
 import { OrderActions } from "@/components/dashboard/buyer/OrderActions"
 import { CatalogImage } from "@/components/catalog/CatalogImage"
@@ -28,7 +29,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { Skeleton } from "@/components/ui/skeleton"
-import { getBuyerOrders, getBuyerReviews, type BuyerOrder } from "@/lib/buyer-dashboard-api"
+import { downloadBuyerReceipt, getBuyerOrders, getBuyerReviews, type BuyerOrder } from "@/lib/buyer-dashboard-api"
 import { formatDate } from "@/components/dashboard/buyer/BuyerOverview"
 
 const moneyFormatter = new Intl.NumberFormat("en-BD", { maximumFractionDigits: 0 })
@@ -49,6 +50,7 @@ export function BuyerOrders({
   const [search, setSearch] = useState("")
   const [status, setStatus] = useState("all")
   const [sort, setSort] = useState("newest")
+  const [downloadingReceiptId, setDownloadingReceiptId] = useState("")
 
   const reload = useCallback(async () => {
     try {
@@ -60,6 +62,19 @@ export function BuyerOrders({
       setError(requestError instanceof Error ? requestError.message : "Could not load orders.")
     }
   }, [])
+
+  // paid order-এর receipt download করে সফলতা বা error toast দেখানো হয়।
+  async function downloadReceipt(orderId: string) {
+    setDownloadingReceiptId(orderId)
+    try {
+      await downloadBuyerReceipt(orderId)
+      toast.success("Receipt downloaded.")
+    } catch (requestError) {
+      toast.error(requestError instanceof Error ? requestError.message : "Could not download the receipt.")
+    } finally {
+      setDownloadingReceiptId("")
+    }
+  }
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -172,6 +187,18 @@ export function BuyerOrders({
                       <TableCell>{formatDate(order.createdAt)}</TableCell>
                       <TableCell className="min-w-48 text-right">
                         <div className="flex flex-col items-end gap-2">
+                          {order.paymentStatus === "paid" ? (
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="outline"
+                              disabled={downloadingReceiptId === order._id}
+                              onClick={() => void downloadReceipt(order._id)}
+                            >
+                              <Receipt className="size-4" />
+                              {downloadingReceiptId === order._id ? "Preparing..." : "Download Receipt"}
+                            </Button>
+                          ) : null}
                           <Button nativeButton={false} size="sm" variant="outline" render={<Link href={`${ordersPath}/${encodeURIComponent(order._id)}`} />}>View Details</Button>
                           <OrderActions
                             order={order}

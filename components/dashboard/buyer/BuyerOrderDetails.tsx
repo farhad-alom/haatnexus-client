@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react"
 import Link from "next/link"
 import { ArrowLeft, CheckCircle2, Circle, PackageCheck, Receipt } from "lucide-react"
+import { toast } from "sonner"
 import { DashboardPageHeader } from "@/components/dashboard/DashboardPageHeader"
 import { OrderActions } from "@/components/dashboard/buyer/OrderActions"
 import { CatalogImage } from "@/components/catalog/CatalogImage"
@@ -16,6 +17,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import {
   getBuyerOrder,
   getBuyerReviews,
+  downloadBuyerReceipt,
   type BuyerOrder,
 } from "@/lib/buyer-dashboard-api"
 import { formatDate } from "@/components/dashboard/buyer/BuyerOverview"
@@ -102,6 +104,7 @@ export function BuyerOrderDetails({
   const [hasReview, setHasReview] = useState(false)
   const [error, setError] = useState("")
   const [retry, setRetry] = useState(0)
+  const [isDownloadingReceipt, setIsDownloadingReceipt] = useState(false)
 
   const reload = useCallback(async () => {
     try {
@@ -123,6 +126,19 @@ export function BuyerOrderDetails({
     }, 0)
     return () => window.clearTimeout(timer)
   }, [reload, retry])
+
+  // শুধু paid order-এর authenticated receipt browser-এ download করা হয়।
+  async function downloadReceipt() {
+    setIsDownloadingReceipt(true)
+    try {
+      await downloadBuyerReceipt(orderId)
+      toast.success("Receipt downloaded.")
+    } catch (requestError) {
+      toast.error(requestError instanceof Error ? requestError.message : "Could not download the receipt.")
+    } finally {
+      setIsDownloadingReceipt(false)
+    }
+  }
 
   if (error) {
     return <ErrorMessage title="Could not load order" message={error} onRetry={() => setRetry((value) => value + 1)} />
@@ -148,7 +164,7 @@ export function BuyerOrderDetails({
             <ArrowLeft className="size-4" /> Back to My Orders
           </Button>
           {order.paymentStatus === "paid" ? (
-            <Button type="button" variant="outline" disabled title="Receipt downloads will be available in Phase 34.">
+            <Button type="button" variant="outline" disabled={isDownloadingReceipt} onClick={() => void downloadReceipt()}>
               <Receipt className="size-4" /> Download Receipt
             </Button>
           ) : null}
@@ -194,6 +210,11 @@ export function BuyerOrderDetails({
               <Separator />
               <div className="flex items-center justify-between gap-3"><span className="font-semibold">Payment Status</span><StatusBadge status={order.paymentStatus} /></div>
               <div className="text-xs text-muted-foreground">Payment method details are available in your payment history.</div>
+              {order.paymentStatus === "paid" ? (
+                <Button type="button" variant="outline" className="w-full" disabled={isDownloadingReceipt} onClick={() => void downloadReceipt()}>
+                  <Receipt className="size-4" /> Download Receipt
+                </Button>
+              ) : null}
             </CardContent>
           </Card>
           <Card>
