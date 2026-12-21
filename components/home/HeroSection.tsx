@@ -20,7 +20,7 @@ export function HeroSection() {
         className="pointer-events-none absolute -bottom-24 left-0 h-80 w-80 rounded-full bg-secondary/70 blur-3xl"
       />
 
-      <Container className="relative z-10">
+      <Container className="relative z-10 max-w-8xl">
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
           {/* বাম পাশের টেক্সট ও সিটিএ অংশ */}
           <motion.div
