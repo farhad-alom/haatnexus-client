@@ -5,7 +5,6 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --container-8xl: 88rem;
   --font-heading: var(--font-heading);
   --font-sans: var(--font-body);
   --font-mono: var(--font-mono);

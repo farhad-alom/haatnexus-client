@@ -232,7 +232,7 @@ function FeaturedListings({
       className="scroll-mt-20 border-y border-border/70 bg-card/40 py-12 sm:py-16"
       id="featured-listings"
     >
-      <Container className="max-w-8xl">
+      <Container className="max-w-7xl">
         <div className="mb-6 flex items-end justify-between gap-4 sm:mb-8">
           <div>
             <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
@@ -306,7 +306,7 @@ function FeaturedListings({
 function HowItWorks() {
   return (
     <section className="py-12 sm:py-16">
-      <Container className="max-w-8xl">
+      <Container className="max-w-7xl">
         <div className="mb-7 text-center sm:mb-9">
           <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
             How HaatNexus Works
@@ -348,7 +348,7 @@ function PopularCategories({ data }: { data: HomeDataState }) {
   const categories = data.categories.slice(0, 4)
   return (
     <section className="border-y border-border/70 bg-card/40 py-12 sm:py-16">
-      <Container className="max-w-8xl">
+      <Container className="max-w-7xl">
         <div className="mb-6 flex items-end justify-between gap-4 sm:mb-8">
           <div>
             <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
@@ -400,7 +400,7 @@ function PopularCategories({ data }: { data: HomeDataState }) {
 function WhyChooseUs() {
   return (
     <section className="py-12 sm:py-16">
-      <Container className="max-w-8xl">
+      <Container className="max-w-7xl">
         <div className="mb-6 max-w-2xl">
           <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
             Why Choose HaatNexus
@@ -438,7 +438,7 @@ function CommunityReviews({ data }: { data: HomeDataState }) {
   if (!data.reviewsLoading && !data.reviews.length) return null
   return (
     <section className="border-y border-border/70 bg-card/40 py-12 sm:py-16">
-      <Container className="max-w-8xl">
+      <Container className="max-w-7xl">
         <div className="mb-6">
           <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
             Community Reviews
@@ -527,7 +527,7 @@ export function HomeSections() {
       <WhyChooseUs />
       <CommunityReviews data={data} />
       <section className="py-10 sm:py-14">
-        <Container className="max-w-8xl">
+        <Container className="max-w-7xl">
           <Card className="border-primary bg-primary text-primary-foreground shadow-none">
             <CardContent className="flex flex-col items-start justify-between gap-6 p-6 sm:p-8 md:flex-row md:items-center md:p-10">
               <div className="max-w-xl">

@@ -29,7 +29,7 @@ export function HeroSection() {
 
   return (
     <section className="border-b border-border/70 bg-muted/30 py-12 sm:py-16 lg:py-20">
-      <Container className="max-w-8xl">
+      <Container className="max-w-7xl">
         <div className="grid items-center gap-10 lg:grid-cols-[0.92fr_1.08fr] lg:gap-16">
           <div className="space-y-5 sm:space-y-6">
             <p className="inline-flex rounded-full bg-accent px-3 py-1.5 text-xs font-semibold text-accent-foreground">
