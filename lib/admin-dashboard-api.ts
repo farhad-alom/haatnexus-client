@@ -163,6 +163,17 @@ export interface AdminListingsPage {
   totalPages: number
 }
 
+export interface AdminFeaturedListing {
+  _id: string
+  category: string
+  title: string
+  image: string
+  price: number
+  sellerName: string
+  salesCount: number
+  reason: "Pinned by admin" | "Top seller" | "Newest"
+}
+
 export interface AdminCategory {
   _id: string
   name: string
@@ -181,19 +192,16 @@ export interface AdminCategoryInput {
 }
 
 // admin token-সহ API request পাঠিয়ে response data যাচাই করা হয়।
-async function requestAdminApi<T>(
-  path: string,
-  init?: RequestInit,
-): Promise<T>
+async function requestAdminApi<T>(path: string, init?: RequestInit): Promise<T>
 async function requestAdminApi(
   path: string,
   init: RequestInit,
-  allowNoData: true,
+  allowNoData: true
 ): Promise<void>
 async function requestAdminApi<T>(
   path: string,
   init: RequestInit = {},
-  allowNoData = false,
+  allowNoData = false
 ): Promise<T | void> {
   const token = await getListingApiToken()
   const headers = new Headers(init.headers)
@@ -230,9 +238,12 @@ export async function getAdminOrders(
   dateFrom: string,
   dateTo: string,
   page: number,
-  limit: number,
+  limit: number
 ): Promise<AdminPage<AdminOrder>> {
-  const query = new URLSearchParams({ page: String(page), limit: String(limit) })
+  const query = new URLSearchParams({
+    page: String(page),
+    limit: String(limit),
+  })
   if (search.trim()) query.set("search", search.trim())
   if (status) query.set("status", status)
   if (paymentStatus) query.set("paymentStatus", paymentStatus)
@@ -246,15 +257,24 @@ export async function getAdminOrders(
 }
 
 // নির্বাচিত order-এর পূর্ণ admin details আনা হয়।
-export async function getAdminOrderDetails(orderId: string): Promise<AdminOrder> {
-  const result = await requestAdminApi<unknown>(`/admin/orders/${encodeURIComponent(orderId)}`)
-  if (!isAdminOrder(result)) throw new Error("The server returned invalid order details.")
+export async function getAdminOrderDetails(
+  orderId: string
+): Promise<AdminOrder> {
+  const result = await requestAdminApi<unknown>(
+    `/admin/orders/${encodeURIComponent(orderId)}`
+  )
+  if (!isAdminOrder(result))
+    throw new Error("The server returned invalid order details.")
   return result
 }
 
 // paid order-এর Stripe refund server-এ নিশ্চিত করা হয়।
 export async function refundAdminOrder(orderId: string): Promise<void> {
-  await requestAdminApi(`/payments/${encodeURIComponent(orderId)}/refund`, { method: "PATCH" }, true)
+  await requestAdminApi(
+    `/payments/${encodeURIComponent(orderId)}/refund`,
+    { method: "PATCH" },
+    true
+  )
 }
 
 // transaction ledger ও participant summary আনা হয়।
@@ -277,7 +297,11 @@ export async function getAdminReviews(): Promise<AdminReview[]> {
 
 // abusive review admin-এর নিশ্চিতকরণের পরে মুছে ফেলা হয়।
 export async function removeAdminReview(reviewId: string): Promise<void> {
-  await requestAdminApi(`/reviews/${encodeURIComponent(reviewId)}`, { method: "DELETE" }, true)
+  await requestAdminApi(
+    `/reviews/${encodeURIComponent(reviewId)}`,
+    { method: "DELETE" },
+    true
+  )
 }
 
 // admin listing-গুলো search, filter, sort ও pagination দিয়ে আনা হয়।
@@ -287,6 +311,7 @@ export async function getAdminListings(
   sort: string,
   page: number,
   limit: number,
+  pinnedOnly = false
 ): Promise<AdminListingsPage> {
   const query = new URLSearchParams({
     page: String(page),
@@ -299,9 +324,12 @@ export async function getAdminListings(
   if (status) {
     query.set("status", status)
   }
+  if (pinnedOnly) {
+    query.set("pinned", "true")
+  }
 
   const result = await requestAdminApi<unknown>(
-    `/listings/admin/all?${query.toString()}`,
+    `/listings/admin/all?${query.toString()}`
   )
   if (!isAdminListingsPage(result)) {
     throw new Error("The server returned invalid admin listings.")
@@ -309,14 +337,33 @@ export async function getAdminListings(
   return result
 }
 
-// admin listing moderation action server-এ পাঠানো হয়।
+// admin home page-এর category featured picks আনা হয়।
+export async function getAdminFeaturedListings(): Promise<
+  AdminFeaturedListing[]
+> {
+  const result = await requestAdminApi<unknown>("/listings/featured/admin")
+  if (!Array.isArray(result) || !result.every(isAdminFeaturedListing)) {
+    throw new Error("The server returned invalid featured listings.")
+  }
+  return result
+}
+
+// admin active listing-কে category home pick হিসেবে pin বা unpin করে।
+export async function toggleAdminListingPin(listingId: string): Promise<void> {
+  await requestAdminApi<unknown>(
+    `/listings/${encodeURIComponent(listingId)}/pin`,
+    { method: "PATCH" }
+  )
+}
+
+// listing approve বা reject moderation action পাঠানো হয়।
 export async function reviewAdminListing(
   listingId: string,
-  action: "approve" | "reject" | "feature",
+  action: "approve" | "reject"
 ): Promise<void> {
   await requestAdminApi<unknown>(
     `/listings/${encodeURIComponent(listingId)}/${action}`,
-    { method: "PATCH" },
+    { method: "PATCH" }
   )
 }
 
@@ -325,7 +372,7 @@ export async function removeAdminListing(listingId: string): Promise<void> {
   await requestAdminApi(
     `/listings/${encodeURIComponent(listingId)}/admin`,
     { method: "DELETE" },
-    true,
+    true
   )
 }
 
@@ -340,7 +387,7 @@ export async function getAdminCategories(): Promise<AdminCategory[]> {
 
 // নতুন category server-এ তৈরি করা হয়।
 export async function createAdminCategory(
-  input: AdminCategoryInput,
+  input: AdminCategoryInput
 ): Promise<AdminCategory> {
   const result = await requestAdminApi<unknown>("/categories", {
     method: "POST",
@@ -355,11 +402,11 @@ export async function createAdminCategory(
 // নির্বাচিত category-র তথ্য server-এ হালনাগাদ করা হয়।
 export async function updateAdminCategory(
   categoryId: string,
-  input: AdminCategoryInput,
+  input: AdminCategoryInput
 ): Promise<AdminCategory> {
   const result = await requestAdminApi<unknown>(
     `/categories/${encodeURIComponent(categoryId)}`,
-    { method: "PATCH", body: JSON.stringify(input) },
+    { method: "PATCH", body: JSON.stringify(input) }
   )
   if (!isAdminCategory(result)) {
     throw new Error("The server returned invalid category data.")
@@ -372,14 +419,12 @@ export async function deleteAdminCategory(categoryId: string): Promise<void> {
   await requestAdminApi(
     `/categories/${encodeURIComponent(categoryId)}`,
     { method: "DELETE" },
-    true,
+    true
   )
 }
 
 // category image-কে upload service-এ পাঠিয়ে public URL পাওয়া হয়।
-export async function uploadAdminCategoryImage(
-  image: string,
-): Promise<string> {
+export async function uploadAdminCategoryImage(image: string): Promise<string> {
   const result = await requestAdminApi<unknown>("/upload", {
     method: "POST",
     body: JSON.stringify({ image }),
@@ -400,7 +445,7 @@ export async function uploadAdminCategoryImage(
 export async function getAdminUsers(
   search: string,
   page: number,
-  limit: number,
+  limit: number
 ): Promise<AdminPage<AdminUser>> {
   const query = new URLSearchParams({
     page: String(page),
@@ -414,22 +459,22 @@ export async function getAdminUsers(
 
 // নির্দিষ্ট user ও তার order details আনা হয়।
 export async function getAdminUserDetails(
-  userId: string,
+  userId: string
 ): Promise<AdminUserDetails> {
   return requestAdminApi<AdminUserDetails>(
-    `/admin/users/${encodeURIComponent(userId)}`,
+    `/admin/users/${encodeURIComponent(userId)}`
   )
 }
 
 // user account ban বা unban করা হয়।
 export async function setAdminUserBanned(
   userId: string,
-  banned: boolean,
+  banned: boolean
 ): Promise<AdminUser> {
   const action = banned ? "ban" : "unban"
   return requestAdminApi<AdminUser>(
     `/admin/users/${encodeURIComponent(userId)}/${action}`,
-    { method: "PATCH" },
+    { method: "PATCH" }
   )
 }
 
@@ -437,24 +482,22 @@ export async function setAdminUserBanned(
 export async function promoteAdminUser(userId: string): Promise<AdminUser> {
   return requestAdminApi<AdminUser>(
     `/admin/users/${encodeURIComponent(userId)}/promote`,
-    { method: "PATCH" },
+    { method: "PATCH" }
   )
 }
 
 // status অনুযায়ী seller application-গুলো আনা হয়।
 export async function getAdminSellerApplications(
-  status: AdminSellerStatus,
+  status: AdminSellerStatus
 ): Promise<AdminSellerApplication[]> {
   const query = new URLSearchParams({ status })
   const applications = await requestAdminApi<unknown>(
-    `/seller-applications?${query}`,
+    `/seller-applications?${query}`
   )
   if (!Array.isArray(applications)) {
     throw new Error("The server returned invalid seller applications.")
   }
-  const validApplications = applications.filter(
-    isAdminSellerApplication,
-  )
+  const validApplications = applications.filter(isAdminSellerApplication)
   if (validApplications.length !== applications.length) {
     throw new Error("The server returned invalid seller application data.")
   }
@@ -465,7 +508,7 @@ export async function getAdminSellerApplications(
 export async function getAdminSellers(
   status: AdminSellerStatus,
   page = 1,
-  limit = 100,
+  limit = 100
 ): Promise<AdminPage<AdminUser>> {
   const query = new URLSearchParams({
     sellerStatus: status,
@@ -477,21 +520,21 @@ export async function getAdminSellers(
 
 // seller-এর listing ও sales details আনা হয়।
 export async function getAdminSellerDetails(
-  sellerId: string,
+  sellerId: string
 ): Promise<AdminSellerDetails> {
   return requestAdminApi<AdminSellerDetails>(
-    `/admin/sellers/${encodeURIComponent(sellerId)}`,
+    `/admin/sellers/${encodeURIComponent(sellerId)}`
   )
 }
 
 // seller application approve বা reject করা হয়।
 export async function reviewAdminSellerApplication(
   applicationId: string,
-  decision: "approve" | "reject",
+  decision: "approve" | "reject"
 ): Promise<AdminSellerApplication> {
   return requestAdminApi<AdminSellerApplication>(
     `/seller-applications/${encodeURIComponent(applicationId)}/${decision}`,
-    { method: "PATCH" },
+    { method: "PATCH" }
   )
 }
 
@@ -499,13 +542,13 @@ export async function reviewAdminSellerApplication(
 export async function suspendAdminSeller(sellerId: string): Promise<AdminUser> {
   return requestAdminApi<AdminUser>(
     `/admin/sellers/${encodeURIComponent(sellerId)}/suspend`,
-    { method: "PATCH" },
+    { method: "PATCH" }
   )
 }
 
 // application data-র প্রয়োজনীয় field-গুলো হাতে যাচাই করা হয়।
 function isAdminSellerApplication(
-  value: unknown,
+  value: unknown
 ): value is AdminSellerApplication {
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
     return false
@@ -526,42 +569,72 @@ function isAdminSellerApplication(
 
 // API থেকে পাওয়া order response-এর প্রয়োজনীয় field যাচাই করা হয়।
 function isAdminOrder(value: unknown): value is AdminOrder {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) return false
+  if (typeof value !== "object" || value === null || Array.isArray(value))
+    return false
   const order = value as Record<string, unknown>
-  return typeof order._id === "string" && typeof order.buyerId === "string" &&
-    typeof order.sellerId === "string" && typeof order.listingId === "string" &&
-    typeof order.amount === "number" && typeof order.status === "string" &&
-    typeof order.paymentStatus === "string" && typeof order.createdAt === "string" &&
-    typeof order.listingSnapshot === "object" && order.listingSnapshot !== null
+  return (
+    typeof order._id === "string" &&
+    typeof order.buyerId === "string" &&
+    typeof order.sellerId === "string" &&
+    typeof order.listingId === "string" &&
+    typeof order.amount === "number" &&
+    typeof order.status === "string" &&
+    typeof order.paymentStatus === "string" &&
+    typeof order.createdAt === "string" &&
+    typeof order.listingSnapshot === "object" &&
+    order.listingSnapshot !== null
+  )
 }
 
 // paginated admin response-এর shape হাতে যাচাই করা হয়।
-function isAdminPage<T>(value: unknown, isItem: (item: unknown) => item is T): value is AdminPage<T> {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) return false
+function isAdminPage<T>(
+  value: unknown,
+  isItem: (item: unknown) => item is T
+): value is AdminPage<T> {
+  if (typeof value !== "object" || value === null || Array.isArray(value))
+    return false
   const page = value as Record<string, unknown>
-  return Array.isArray(page.items) && page.items.every(isItem) &&
-    typeof page.total === "number" && typeof page.page === "number" &&
-    typeof page.limit === "number" && typeof page.totalPages === "number"
+  return (
+    Array.isArray(page.items) &&
+    page.items.every(isItem) &&
+    typeof page.total === "number" &&
+    typeof page.page === "number" &&
+    typeof page.limit === "number" &&
+    typeof page.totalPages === "number"
+  )
 }
 
 // review API response-এর required field যাচাই করা হয়।
 function isAdminReview(value: unknown): value is AdminReview {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) return false
+  if (typeof value !== "object" || value === null || Array.isArray(value))
+    return false
   const review = value as Record<string, unknown>
-  return typeof review._id === "string" && typeof review.orderId === "string" &&
-    typeof review.reviewerId === "string" && typeof review.sellerId === "string" &&
-    typeof review.listingId === "string" && typeof review.rating === "number" &&
-    typeof review.comment === "string" && typeof review.createdAt === "string"
+  return (
+    typeof review._id === "string" &&
+    typeof review.orderId === "string" &&
+    typeof review.reviewerId === "string" &&
+    typeof review.sellerId === "string" &&
+    typeof review.listingId === "string" &&
+    typeof review.rating === "number" &&
+    typeof review.comment === "string" &&
+    typeof review.createdAt === "string"
+  )
 }
 
 // payment ও joined participant field যাচাই করা হয়।
 function isAdminPayment(value: unknown): value is AdminPayment {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) return false
+  if (typeof value !== "object" || value === null || Array.isArray(value))
+    return false
   const payment = value as Record<string, unknown>
-  return typeof payment._id === "string" && typeof payment.orderId === "string" &&
-    typeof payment.transactionId === "string" && typeof payment.amount === "number" &&
-    typeof payment.method === "string" && typeof payment.status === "string" &&
+  return (
+    typeof payment._id === "string" &&
+    typeof payment.orderId === "string" &&
+    typeof payment.transactionId === "string" &&
+    typeof payment.amount === "number" &&
+    typeof payment.method === "string" &&
+    typeof payment.status === "string" &&
     typeof payment.createdAt === "string"
+  )
 }
 
 // admin listing page-এর API response হাতে যাচাই করা হয়।
@@ -576,6 +649,26 @@ function isAdminListingsPage(value: unknown): value is AdminListingsPage {
     typeof page.total === "number" &&
     typeof page.page === "number" &&
     typeof page.totalPages === "number"
+  )
+}
+
+// featured card-এর API field-গুলো হাতে যাচাই করা হয়।
+function isAdminFeaturedListing(value: unknown): value is AdminFeaturedListing {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    return false
+  }
+  const listing = value as Record<string, unknown>
+  return (
+    typeof listing._id === "string" &&
+    typeof listing.category === "string" &&
+    typeof listing.title === "string" &&
+    typeof listing.image === "string" &&
+    typeof listing.price === "number" &&
+    typeof listing.sellerName === "string" &&
+    typeof listing.salesCount === "number" &&
+    (listing.reason === "Pinned by admin" ||
+      listing.reason === "Top seller" ||
+      listing.reason === "Newest")
   )
 }
 
