@@ -136,6 +136,9 @@
   h4 {
     font-family: var(--font-heading), sans-serif;
   }
+  a:focus-visible {
+    @apply rounded-sm outline-2 outline-offset-2 outline-ring;
+  }
 }
 
 /* motion কমাতে বলা হলে smooth scroll বন্ধ রাখা হয়। */

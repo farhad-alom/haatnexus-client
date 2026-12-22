@@ -1,6 +1,12 @@
 ﻿import Link from "next/link";
 import { Container } from "@/components/shared/Container";
 import { SectionTitle } from "@/components/shared/SectionTitle";
+import { createPageMetadata } from "@/lib/page-metadata";
+
+export const metadata = createPageMetadata(
+  "Terms and Conditions",
+  "Read the terms and community rules for using HaatNexus."
+);
 
 const termsSections = [
   {

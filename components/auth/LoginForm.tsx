@@ -6,6 +6,10 @@ import { useState } from "react";
 import { AlertCircle, ArrowRight, Eye, EyeOff, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { BrandIcon } from "@/components/shared/BrandIcons";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 
@@ -184,11 +188,12 @@ export function LoginForm({ googleEnabled }: LoginFormProps) {
   return (
     <div className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-8 flex flex-col gap-6">
       <header className="flex flex-col gap-1.5">
-        <h2 className="font-[family-name:var(--font-heading)] text-3xl font-bold tracking-tight text-card-foreground">
+        <h1 className="font-[family-name:var(--font-heading)] text-3xl font-bold tracking-tight text-card-foreground">
           Welcome back
-        </h2>
+        </h1>
         <p className="text-sm text-muted-foreground">
-          Enter your email and password to sign in to your HaatNexus account.
+          Sign in to browse verified listings, message sellers, and track
+          orders.
         </p>
       </header>
 
@@ -209,12 +214,13 @@ export function LoginForm({ googleEnabled }: LoginFormProps) {
       <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
         {/* ইমেইল */}
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="login-email" className="text-xs font-semibold text-foreground">
+          <Label htmlFor="login-email" className="text-xs font-semibold text-foreground">
             Email address
-          </label>
-          <input
+          </Label>
+          <Input
             id="login-email"
             type="email"
+            aria-invalid={Boolean(errors.email)}
             autoComplete="email"
             value={email}
             onChange={(event) => {
@@ -224,10 +230,7 @@ export function LoginForm({ googleEnabled }: LoginFormProps) {
               }
             }}
             placeholder="nadia.rahman@haatnexus.com"
-            className={cn(
-              "w-full rounded-lg border bg-card px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary",
-              errors.email ? "border-destructive" : "border-input"
-            )}
+            className={cn("h-10 bg-card", errors.email && "border-destructive")}
           />
           {errors.email ? (
             <p className="flex items-center gap-1 text-xs text-destructive">
@@ -239,13 +242,14 @@ export function LoginForm({ googleEnabled }: LoginFormProps) {
 
         {/* পাসওয়ার্ড */}
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="login-password" className="text-xs font-semibold text-foreground">
+          <Label htmlFor="login-password" className="text-xs font-semibold text-foreground">
             Password
-          </label>
+          </Label>
           <div className="relative flex items-center">
-            <input
+            <Input
               id="login-password"
               type={showPassword ? "text" : "password"}
+              aria-invalid={Boolean(errors.password)}
               autoComplete="current-password"
               value={password}
               onChange={(event) => {
@@ -256,18 +260,20 @@ export function LoginForm({ googleEnabled }: LoginFormProps) {
               }}
               placeholder="Enter your password"
               className={cn(
-                "w-full rounded-lg border bg-card py-2.5 pr-11 pl-3.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary",
-                errors.password ? "border-destructive" : "border-input"
+                "h-10 bg-card pr-11",
+                errors.password && "border-destructive"
               )}
             />
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="icon"
               onClick={() => setShowPassword((prev) => !prev)}
               aria-label={showPassword ? "Hide password" : "Show password"}
-              className="absolute right-2 inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:text-foreground"
+              className="absolute right-1.5 size-8 text-muted-foreground"
             >
               {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-            </button>
+            </Button>
           </div>
           {errors.password ? (
             <p className="flex items-center gap-1 text-xs text-destructive">
@@ -278,21 +284,21 @@ export function LoginForm({ googleEnabled }: LoginFormProps) {
         </div>
 
         {/* রিমেম্বার মি */}
-        <label className="inline-flex cursor-pointer items-center gap-2.5 py-1 select-none">
-          <input
-            type="checkbox"
+        <label htmlFor="remember-me" className="inline-flex cursor-pointer items-center gap-2.5 py-1 select-none">
+          <Checkbox
+            id="remember-me"
             checked={rememberMe}
-            onChange={(event) => setRememberMe(event.target.checked)}
-            className="h-4 w-4 rounded border-input accent-primary"
+            onCheckedChange={(checked) => setRememberMe(checked === true)}
           />
           <span className="text-sm text-foreground">Keep me signed in on this device</span>
         </label>
 
         {/* প্রাইমারি লগইন বাটন */}
-        <button
+        <Button
           type="submit"
+          size="lg"
           disabled={isSubmitting || isGoogleLoading}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+          className="h-11 w-full"
         >
           {isSubmitting ? (
             <>
@@ -305,7 +311,7 @@ export function LoginForm({ googleEnabled }: LoginFormProps) {
               <ArrowRight className="h-4 w-4" />
             </>
           )}
-        </button>
+        </Button>
       </form>
 
       {/* Google কনফিগার করা থাকলেই কেবল Google বাটন দেখানো হবে */}
@@ -317,11 +323,13 @@ export function LoginForm({ googleEnabled }: LoginFormProps) {
             <div className="h-px flex-1 bg-border" />
           </div>
 
-          <button
+          <Button
             type="button"
+            variant="outline"
+            size="lg"
             onClick={handleGoogleLogin}
             disabled={isSubmitting || isGoogleLoading}
-            className="inline-flex w-full items-center justify-center gap-2.5 rounded-lg border border-input bg-card px-5 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-muted/60 disabled:cursor-not-allowed disabled:opacity-60"
+            className="h-auto min-h-11 w-full whitespace-normal bg-card py-2"
           >
             {isGoogleLoading ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -329,7 +337,7 @@ export function LoginForm({ googleEnabled }: LoginFormProps) {
               <BrandIcon name="google" className="size-[18px]" />
             )}
             <span>{isGoogleLoading ? "Connecting to Google..." : "Continue with Google"}</span>
-          </button>
+          </Button>
         </>
       ) : null}
 

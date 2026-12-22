@@ -28,7 +28,10 @@ const monoFont = Spline_Sans_Mono({
 
 // সাইটের বেসিক মেটাডাটা
 export const metadata: Metadata = {
-  title: "HaatNexus",
+  title: {
+    default: "HaatNexus",
+    template: "%s | HaatNexus",
+  },
   description: "Community buy and sell marketplace for pre-owned goods.",
 }
 

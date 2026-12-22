@@ -1,4 +1,10 @@
 import { PaymentResult } from "@/components/checkout/PaymentResult"
+import { createPageMetadata } from "@/lib/page-metadata"
+
+export const metadata = createPageMetadata(
+  "Payment Confirmation",
+  "Review your HaatNexus payment and order confirmation."
+)
 
 interface PaymentSuccessPageProps {
   searchParams: Promise<{ orderId?: string | string[] }>

@@ -1,4 +1,10 @@
 import { CheckoutPage } from "@/components/checkout/CheckoutPage"
+import { createPageMetadata } from "@/lib/page-metadata"
+
+export const metadata = createPageMetadata(
+  "Checkout",
+  "Review your order and complete secure checkout on HaatNexus."
+)
 
 interface CheckoutRouteProps {
   params: Promise<{ listingId: string }>

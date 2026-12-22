@@ -254,7 +254,7 @@ function FeaturedListings({
         {data.listingsLoading ? (
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {Array.from({ length: 6 }, (_, index) => (
-              <Card key={index} className="gap-0 p-0">
+              <Card key={index} className="h-full gap-0 p-0">
                 <Skeleton className="aspect-[4/3] rounded-none" />
                 <div className="space-y-3 p-3 sm:p-4">
                   <Skeleton className="h-4 w-20" />
@@ -370,7 +370,7 @@ function PopularCategories({ data }: { data: HomeDataState }) {
         {data.categoriesLoading ? (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
             {Array.from({ length: 4 }, (_, index) => (
-              <Card key={index} className="gap-0 p-0">
+              <Card key={index} className="h-full gap-0 p-0">
                 <Skeleton className="aspect-[4/3] rounded-none" />
                 <Skeleton className="m-3 h-5 w-2/3" />
               </Card>
@@ -450,7 +450,7 @@ function CommunityReviews({ data }: { data: HomeDataState }) {
         {data.reviewsLoading ? (
           <div className="grid gap-4 md:grid-cols-3">
             {Array.from({ length: 3 }, (_, index) => (
-              <Card key={index} className="shadow-none">
+              <Card key={index} className="h-full shadow-none">
                 <CardContent className="space-y-4 p-5">
                   <Skeleton className="h-4 w-24" />
                   <Skeleton className="h-20 w-full" />

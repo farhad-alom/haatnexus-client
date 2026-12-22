@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { BecomeSellerLanding } from "@/components/seller/BecomeSellerLanding";
 
 export const metadata: Metadata = {
-  title: "Become a Seller — HaatNexus",
+  title: "Become a Seller",
   description:
     "Apply to become a verified HaatNexus seller and share pre-owned goods with your community.",
 };

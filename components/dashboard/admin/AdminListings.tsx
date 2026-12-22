@@ -800,7 +800,7 @@ export function AdminListings() {
         className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
       >
         {cards.map(({ label, value, note, icon: Icon, className }) => (
-          <Card key={label}>
+          <Card key={label} className="h-full">
             <CardContent className="flex items-start justify-between gap-3 p-4 sm:p-5">
               <div className="min-w-0">
                 <p className="text-sm text-muted-foreground">{label}</p>

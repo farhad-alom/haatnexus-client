@@ -4,6 +4,12 @@ import { Container } from "@/components/shared/Container";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
+import { createPageMetadata } from "@/lib/page-metadata";
+
+export const metadata = createPageMetadata(
+  "Access Restricted",
+  "You do not have permission to view this HaatNexus page."
+);
 
 export default function UnauthorizedPage() {
   return (

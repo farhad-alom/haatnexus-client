@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -17,6 +18,11 @@ import {
   User,
 } from "lucide-react";
 import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 
@@ -250,11 +256,11 @@ export function RegisterForm() {
   return (
     <div className="w-full max-w-lg rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-8 flex flex-col gap-6">
       <header className="flex flex-col gap-1.5">
-        <h2 className="font-[family-name:var(--font-heading)] text-3xl font-bold tracking-tight text-card-foreground">
+        <h1 className="font-[family-name:var(--font-heading)] text-3xl font-bold tracking-tight text-card-foreground">
           Create your account
-        </h2>
+        </h1>
         <p className="text-sm text-muted-foreground">
-          Tell us a bit about yourself and how you plan to use HaatNexus.
+          Join HaatNexus as a buyer or apply as a verified local seller.
         </p>
       </header>
 
@@ -278,9 +284,11 @@ export function RegisterForm() {
           <div className="flex items-center gap-4 rounded-xl border border-border bg-muted/40 p-4">
             <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border bg-card">
               {avatarPreview ? (
-                <img
+                <Image
                   src={avatarPreview}
                   alt="Profile photo preview"
+                  width={64}
+                  height={64}
                   className="h-full w-full object-cover"
                 />
               ) : (
@@ -330,12 +338,13 @@ export function RegisterForm() {
         {/* নাম ও ইমেইল */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="reg-name" className="text-xs font-semibold text-foreground">
+            <Label htmlFor="reg-name" className="text-xs font-semibold text-foreground">
               Full name
-            </label>
-            <input
+            </Label>
+            <Input
               id="reg-name"
               type="text"
+              aria-invalid={Boolean(errors.name)}
               autoComplete="name"
               value={name}
               onChange={(event) => {
@@ -345,10 +354,7 @@ export function RegisterForm() {
                 }
               }}
               placeholder="Tariq Hasan"
-              className={cn(
-                "w-full rounded-lg border bg-card px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary",
-                errors.name ? "border-destructive" : "border-input"
-              )}
+              className={cn("h-10 bg-card", errors.name && "border-destructive")}
             />
             {errors.name ? (
               <p className="flex items-center gap-1 text-xs text-destructive">
@@ -359,12 +365,13 @@ export function RegisterForm() {
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="reg-email" className="text-xs font-semibold text-foreground">
+            <Label htmlFor="reg-email" className="text-xs font-semibold text-foreground">
               Email address
-            </label>
-            <input
+            </Label>
+            <Input
               id="reg-email"
               type="email"
+              aria-invalid={Boolean(errors.email)}
               autoComplete="email"
               value={email}
               onChange={(event) => {
@@ -374,10 +381,7 @@ export function RegisterForm() {
                 }
               }}
               placeholder="tariq@hasancrafts.com"
-              className={cn(
-                "w-full rounded-lg border bg-card px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary",
-                errors.email ? "border-destructive" : "border-input"
-              )}
+              className={cn("h-10 bg-card", errors.email && "border-destructive")}
             />
             {errors.email ? (
               <p className="flex items-center gap-1 text-xs text-destructive">
@@ -390,13 +394,14 @@ export function RegisterForm() {
 
         {/* পাসওয়ার্ড ও রিয়েল-টাইম শর্ত */}
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="reg-password" className="text-xs font-semibold text-foreground">
+          <Label htmlFor="reg-password" className="text-xs font-semibold text-foreground">
             Password
-          </label>
+          </Label>
           <div className="relative flex items-center">
-            <input
+            <Input
               id="reg-password"
               type={showPassword ? "text" : "password"}
+              aria-invalid={Boolean(errors.password)}
               autoComplete="new-password"
               value={password}
               onChange={(event) => {
@@ -407,18 +412,20 @@ export function RegisterForm() {
               }}
               placeholder="Create a strong password"
               className={cn(
-                "w-full rounded-lg border bg-card py-2.5 pr-11 pl-3.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary",
-                errors.password ? "border-destructive" : "border-input"
+                "h-10 bg-card pr-11",
+                errors.password && "border-destructive"
               )}
             />
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="icon"
               onClick={() => setShowPassword((prev) => !prev)}
               aria-label={showPassword ? "Hide password" : "Show password"}
-              className="absolute right-2 inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:text-foreground"
+              className="absolute right-1.5 size-8 text-muted-foreground"
             >
               {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-            </button>
+            </Button>
           </div>
 
           <ul className="grid grid-cols-1 gap-1.5 pt-1 text-xs text-muted-foreground sm:grid-cols-3">
@@ -538,15 +545,16 @@ export function RegisterForm() {
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label
+              <Label
                 htmlFor="reg-biz-name"
                 className="text-xs font-semibold text-foreground"
               >
                 Business Name
-              </label>
-              <input
+              </Label>
+              <Input
                 id="reg-biz-name"
                 type="text"
+                aria-invalid={Boolean(errors.businessName)}
                 value={businessName}
                 onChange={(event) => {
                   setBusinessName(event.target.value);
@@ -556,8 +564,8 @@ export function RegisterForm() {
                 }}
                 placeholder="e.g. Hasan Vintage Cameras & Goods"
                 className={cn(
-                  "w-full rounded-lg border bg-card px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary",
-                  errors.businessName ? "border-destructive" : "border-input"
+                  "h-10 bg-card",
+                  errors.businessName && "border-destructive"
                 )}
               />
               {errors.businessName ? (
@@ -569,15 +577,16 @@ export function RegisterForm() {
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label
+              <Label
                 htmlFor="reg-biz-desc"
                 className="text-xs font-semibold text-foreground"
               >
                 Business Description
-              </label>
-              <textarea
+              </Label>
+              <Textarea
                 id="reg-biz-desc"
                 rows={2}
+                aria-invalid={Boolean(errors.businessDescription)}
                 value={businessDescription}
                 onChange={(event) => {
                   setBusinessDescription(event.target.value);
@@ -590,8 +599,8 @@ export function RegisterForm() {
                 }}
                 placeholder="Briefly describe what you plan to sell and your item condition standards..."
                 className={cn(
-                  "w-full rounded-lg border bg-card px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary",
-                  errors.businessDescription ? "border-destructive" : "border-input"
+                  "min-h-20 bg-card",
+                  errors.businessDescription && "border-destructive"
                 )}
               />
               {errors.businessDescription ? (
@@ -606,17 +615,17 @@ export function RegisterForm() {
 
         {/* শর্তাবলি সম্মতি */}
         <div className="flex flex-col gap-1">
-          <label className="inline-flex cursor-pointer items-start gap-2.5 select-none">
-            <input
-              type="checkbox"
+          <label htmlFor="accept-terms" className="inline-flex cursor-pointer items-start gap-2.5 select-none">
+            <Checkbox
+              id="accept-terms"
               checked={acceptedTerms}
-              onChange={(event) => {
-                setAcceptedTerms(event.target.checked);
+              onCheckedChange={(checked) => {
+                setAcceptedTerms(checked === true);
                 if (errors.terms) {
                   setErrors((prev) => ({ ...prev, terms: undefined }));
                 }
               }}
-              className="mt-1 h-4 w-4 rounded border-input accent-primary"
+              className="mt-0.5"
             />
             <span className="text-sm text-muted-foreground">
               I agree to the{" "}
@@ -635,10 +644,11 @@ export function RegisterForm() {
         </div>
 
         {/* সাবমিট বাটন */}
-        <button
+        <Button
           type="submit"
+          size="lg"
           disabled={isSubmitting || isUploading}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+          className="h-11 w-full"
         >
           {isSubmitting ? (
             <>
@@ -651,7 +661,7 @@ export function RegisterForm() {
               <ArrowRight className="h-4 w-4" />
             </>
           )}
-        </button>
+        </Button>
       </form>
 
       <p className="text-center text-sm text-muted-foreground">

@@ -96,11 +96,11 @@ export function AdminTransactions() {
         ].map((stat) => (
           <Card
             key={stat.title}
-            className={
+            className={`h-full ${
               stat.title === "Total Platform Revenue"
                 ? "border-primary/30 bg-primary/5"
                 : ""
-            }
+            }`}
           >
             <CardContent className="p-5">
               <div className="flex items-center justify-between text-sm font-medium text-muted-foreground">

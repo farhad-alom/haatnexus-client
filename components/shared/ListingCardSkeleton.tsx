@@ -4,7 +4,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 // লিস্টিং কার্ড লোডিং স্কেলেটন
 export function ListingCardSkeleton() {
   return (
-    <Card className="gap-0 overflow-hidden border-border p-0">
+    <Card className="h-full gap-0 overflow-hidden border-border p-0">
       <div className="aspect-[4/3] w-full">
         <Skeleton className="h-full w-full rounded-none" />
       </div>

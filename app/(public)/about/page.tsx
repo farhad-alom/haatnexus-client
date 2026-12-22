@@ -2,6 +2,12 @@
 import { Container } from "@/components/shared/Container";
 import { SectionTitle } from "@/components/shared/SectionTitle";
 import { Card, CardContent } from "@/components/ui/card";
+import { createPageMetadata } from "@/lib/page-metadata";
+
+export const metadata = createPageMetadata(
+  "About Us",
+  "Learn how HaatNexus helps local communities buy and sell pre-owned goods."
+);
 
 const values = [
   {

@@ -219,7 +219,7 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/80 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/85">
-      <div className="mx-auto flex w-full max-w-7xl items-center gap-4 px-4 py-3 sm:px-6 lg:px-8">
+      <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center gap-4 px-4 py-3 sm:px-6 lg:px-8">
         <Logo />
 
         {/* ডেস্কটপ নেভিগেশন */}
@@ -244,7 +244,7 @@ export function Navbar() {
         {/* ডেস্কটপ সার্চ */}
         <form
           onSubmit={handleSearch}
-          className="ml-auto hidden max-w-xs flex-1 md:block lg:max-w-sm"
+          className="order-last w-full basis-full md:order-none md:ml-auto md:block md:w-auto md:basis-0 md:max-w-xs md:flex-1 lg:max-w-sm"
         >
           <div className="relative">
             <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -418,20 +418,6 @@ export function Navbar() {
               </SheetHeader>
 
               <div className="flex flex-col gap-5 px-4 pb-6">
-                {/* মোবাইল সার্চ */}
-                <form onSubmit={handleSearch}>
-                  <div className="relative">
-                    <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                    <Input
-                      value={search}
-                      onChange={(event) => setSearch(event.target.value)}
-                      placeholder="Search listings..."
-                      className="h-10 rounded-full bg-muted/40 pl-9"
-                      aria-label="Search listings"
-                    />
-                  </div>
-                </form>
-
                 {/* মোবাইল নেভিগেশন লিংক */}
                 <nav
                   className="flex flex-col gap-1"

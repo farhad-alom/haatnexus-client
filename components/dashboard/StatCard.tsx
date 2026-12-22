@@ -9,7 +9,7 @@ interface StatCardProps {
 // ড্যাশবোর্ডের একটি পরিসংখ্যান কার্ড দেখানো হয়।
 export function StatCard({ label, value, note }: StatCardProps) {
   return (
-    <Card className="gap-0 rounded-xl border border-border p-5 shadow-sm">
+    <Card className="h-full gap-0 rounded-xl border border-border p-5 shadow-sm">
       <CardContent className="flex flex-col p-0">
         <span className="text-sm font-semibold text-muted-foreground">
           {label}

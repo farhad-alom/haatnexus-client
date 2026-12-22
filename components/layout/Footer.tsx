@@ -15,9 +15,6 @@ const quickLinks = [
   { href: "/listings", label: "Browse Listings" },
   { href: "/categories", label: "Categories" },
   { href: "/become-a-seller", label: "Become a Seller" },
-];
-
-const companyLinks = [
   { href: "/about", label: "About Us" },
   { href: "/contact", label: "Contact" },
   { href: "/terms", label: "Terms & Conditions" },
@@ -44,9 +41,9 @@ export function Footer() {
   return (
     <footer className="border-t border-border bg-muted/30">
       <Container className="py-12">
-        <div className="grid gap-10 md:grid-cols-2 xl:grid-cols-4">
+        <div className="grid gap-8 sm:grid-cols-2 xl:grid-cols-4">
           {/* ব্র্যান্ড এবং বর্ণনা */}
-          <div className="space-y-4">
+          <div className="order-1 space-y-4">
             <Logo />
             <p className="max-w-sm text-sm leading-6 text-muted-foreground">
               HaatNexus is a trusted community marketplace for buying and selling
@@ -89,10 +86,31 @@ export function Footer() {
             </div>
           </div>
 
-          {/* কুইক লিংক */}
-          <div>
+          {/* নিউজলেটার */}
+          <div className="order-2 xl:order-4">
+            <h3 className="text-sm font-semibold text-foreground">Weekly Finds Newsletter</h3>
+            <p className="mt-3 text-sm leading-6 text-muted-foreground">
+              Get curated updates on trusted listings and community tips.
+            </p>
+            <form onSubmit={handleNewsletterSubmit} className="mt-4 flex flex-col gap-3 sm:flex-row xl:flex-col">
+              <Input
+                type="email"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                placeholder="you@example.com"
+                aria-label="Email address"
+                className="min-w-0 bg-background"
+              />
+              <Button type="submit" className="w-full sm:w-auto xl:w-full">
+                Subscribe
+              </Button>
+            </form>
+          </div>
+
+          {/* দ্রুত প্রয়োজনীয় লিংক */}
+          <div className="order-3 xl:order-2">
             <h3 className="text-sm font-semibold text-foreground">Quick Links</h3>
-            <ul className="mt-4 space-y-3">
+            <ul className="mt-4 grid grid-cols-2 gap-x-3 gap-y-1 xl:grid-cols-1 xl:gap-y-3">
               {quickLinks.map((link) => (
                 <li key={link.href + link.label}>
                   <Link
@@ -106,22 +124,10 @@ export function Footer() {
             </ul>
           </div>
 
-          {/* কোম্পানি লিংক */}
-          <div>
-            <h3 className="text-sm font-semibold text-foreground">Company</h3>
-            <ul className="mt-4 space-y-3">
-              {companyLinks.map((link) => (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    className="text-sm text-muted-foreground transition-colors hover:text-primary"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            <div className="mt-5 space-y-3 text-sm text-muted-foreground">
+          {/* যোগাযোগের তথ্য */}
+          <div className="order-4 xl:order-3">
+            <h3 className="text-sm font-semibold text-foreground">Contact Us</h3>
+            <div className="mt-4 space-y-3 text-sm text-muted-foreground">
               <p className="flex items-start gap-2">
                 <Mail className="mt-0.5 h-4 w-4 text-primary" />
                 <span>support@haatnexus.com</span>
@@ -135,27 +141,6 @@ export function Footer() {
                 <span>Dhaka, Bangladesh</span>
               </p>
             </div>
-          </div>
-
-          {/* নিউজলেটার */}
-          <div>
-            <h3 className="text-sm font-semibold text-foreground">Newsletter</h3>
-            <p className="mt-4 text-sm leading-6 text-muted-foreground">
-              Get updates on trusted listings and community tips.
-            </p>
-            <form onSubmit={handleNewsletterSubmit} className="mt-4 space-y-3">
-              <Input
-                type="email"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                placeholder="Enter your email"
-                aria-label="Email address"
-                className="bg-background"
-              />
-              <Button type="submit" className="w-full sm:w-auto">
-                Subscribe
-              </Button>
-            </form>
           </div>
         </div>
 

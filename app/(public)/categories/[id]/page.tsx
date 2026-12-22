@@ -3,6 +3,12 @@ import {
   ListingsBrowser,
   ListingsPageSkeleton,
 } from "@/components/catalog/ListingsBrowser"
+import { createPageMetadata } from "@/lib/page-metadata"
+
+export const metadata = createPageMetadata(
+  "Category Listings",
+  "Browse available listings in this HaatNexus marketplace category."
+)
 
 interface CategoryListingsPageProps {
   params: Promise<{ id: string }>
