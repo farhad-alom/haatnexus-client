@@ -1,4 +1,5 @@
-﻿import { HeroSection } from "@/components/home/HeroSection";
+﻿import { HeroSection } from "@/components/home/HeroSection"
+import { HomeSections } from "@/components/home/HomeSections"
 
 // হোমপেজ
 export default function HomePage() {
@@ -6,6 +7,7 @@ export default function HomePage() {
     <main>
       {/* হিরো সেকশন */}
       <HeroSection />
+      <HomeSections />
     </main>
-  );
+  )
 }

@@ -42,6 +42,15 @@ export interface PublicListingsPage {
   totalPages: number
 }
 
+export interface PublicReview {
+  _id: string
+  rating: number
+  comment: string
+  createdAt: string
+  reviewer: { _id: string; name: string; image?: string } | null
+  listing?: { _id: string; title: string } | null
+}
+
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"
 
 // API উত্তরটি হাতে যাচাই করে data অংশ ফেরত দেওয়া হয়।
@@ -204,6 +213,64 @@ export async function getPublicCategories(
     throw new Error("The server returned invalid categories.")
   }
   return data
+}
+
+// homepage testimonial-এর জন্য public latest review যাচাই করে আনা হয়।
+export async function getLatestPublicReviews(
+  signal?: AbortSignal
+): Promise<PublicReview[]> {
+  const response = await fetch(`${API_BASE_URL}/api/reviews/latest`, {
+    signal,
+    cache: "no-store",
+  })
+  const data = await readApiData(response)
+  if (!Array.isArray(data)) {
+    throw new Error("The server returned invalid reviews.")
+  }
+  const reviews = data.filter(isPublicReview)
+  return reviews
+}
+
+// testimonial review-এর নিরাপদ public field যাচাই করা হয়।
+function isPublicReview(value: unknown): value is PublicReview {
+  if (
+    typeof value !== "object" ||
+    value === null ||
+    !("_id" in value) ||
+    typeof value._id !== "string" ||
+    !("rating" in value) ||
+    typeof value.rating !== "number" ||
+    value.rating < 1 ||
+    value.rating > 5 ||
+    !("comment" in value) ||
+    typeof value.comment !== "string" ||
+    !("createdAt" in value) ||
+    typeof value.createdAt !== "string" ||
+    !("reviewer" in value)
+  ) {
+    return false
+  }
+  const reviewerIsValid =
+    value.reviewer === null ||
+    (typeof value.reviewer === "object" &&
+      "_id" in value.reviewer &&
+      typeof value.reviewer._id === "string" &&
+      "name" in value.reviewer &&
+      typeof value.reviewer.name === "string" &&
+      (!("image" in value.reviewer) ||
+        typeof value.reviewer.image === "string"))
+  if (!reviewerIsValid) {
+    return false
+  }
+  return (
+    !("listing" in value) ||
+    value.listing === null ||
+    (typeof value.listing === "object" &&
+      "_id" in value.listing &&
+      typeof value.listing._id === "string" &&
+      "title" in value.listing &&
+      typeof value.listing.title === "string")
+  )
 }
 
 // filter query দিয়ে active listing pagination আনা হয়।
