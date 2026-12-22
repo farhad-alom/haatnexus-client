@@ -11,7 +11,6 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
@@ -145,9 +144,9 @@ export function NotificationsBell() {
         className="w-[min(22rem,calc(100vw-1.5rem))] p-0"
       >
         <div className="flex items-center justify-between gap-3 px-3 py-2.5">
-          <DropdownMenuLabel className="p-0 text-sm">
+          <p className="text-sm font-medium text-muted-foreground">
             Notifications
-          </DropdownMenuLabel>
+          </p>
           <Button
             type="button"
             variant="ghost"
