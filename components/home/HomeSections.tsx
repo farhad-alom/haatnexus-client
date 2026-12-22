@@ -16,6 +16,7 @@ import {
   UserRoundPlus,
 } from "lucide-react"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -118,8 +119,9 @@ const benefits = [
 ]
 
 // homepage-এর listing, category ও review API একবারে লোড করা হয়।
-function useHomeData() {
+function useHomeData(listingRetry: number) {
   const [state, setState] = useState(emptyState)
+  const [listingsLoadedRetry, setListingsLoadedRetry] = useState(-1)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -135,15 +137,19 @@ function useHomeData() {
           ...current,
           listings: result.items.slice(0, 6),
           listingsLoading: false,
+          listingsError: false,
         }))
       )
+      .then(() => setListingsLoadedRetry(listingRetry))
       .catch(() => {
-        if (!controller.signal.aborted)
+        if (!controller.signal.aborted) {
           setState((current) => ({
             ...current,
             listingsLoading: false,
             listingsError: true,
           }))
+          setListingsLoadedRetry(listingRetry)
+        }
       })
 
     getPublicCategories(controller.signal)
@@ -177,9 +183,12 @@ function useHomeData() {
       })
 
     return () => controller.abort()
-  }, [])
+  }, [listingRetry])
 
-  return state
+  return {
+    ...state,
+    listingsLoading: listingsLoadedRetry !== listingRetry,
+  }
 }
 
 // API category অনুযায়ী ছবিসহ সমান clickable card তৈরি করা হয়।
@@ -211,7 +220,13 @@ function PopularCategoryCard({ category }: { category: PublicCategory }) {
 }
 
 // loading বা খালি ফলাফলেও featured listing স্থানের feedback দেখানো হয়।
-function FeaturedListings({ data }: { data: HomeDataState }) {
+function FeaturedListings({
+  data,
+  onRetry,
+}: {
+  data: HomeDataState
+  onRetry: () => void
+}) {
   return (
     <section
       className="scroll-mt-20 border-y border-border/70 bg-card/40 py-12 sm:py-16"
@@ -249,6 +264,16 @@ function FeaturedListings({ data }: { data: HomeDataState }) {
               </Card>
             ))}
           </div>
+        ) : data.listingsError ? (
+          <Alert variant="destructive">
+            <AlertTitle>Featured listings could not be loaded.</AlertTitle>
+            <AlertDescription className="flex flex-wrap items-center justify-between gap-3">
+              <span>Please check your connection and try again.</span>
+              <Button variant="outline" size="sm" onClick={onRetry}>
+                Retry
+              </Button>
+            </AlertDescription>
+          </Alert>
         ) : data.listings.length > 0 ? (
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {data.listings.map((listing) => (
@@ -258,11 +283,7 @@ function FeaturedListings({ data }: { data: HomeDataState }) {
         ) : (
           <Card className="border-dashed shadow-none">
             <CardContent className="py-8 text-center">
-              <p className="font-medium">
-                {data.listingsError
-                  ? "Featured listings are temporarily unavailable."
-                  : "No featured listings yet."}
-              </p>
+              <p className="font-medium">No featured listings yet.</p>
               <p className="mt-1 text-sm text-muted-foreground">
                 Explore all currently available items instead.
               </p>
@@ -489,14 +510,18 @@ function CommunityReviews({ data }: { data: HomeDataState }) {
 
 // homepage-এর loading সহ static ও API section একত্রে সাজানো হয়।
 export function HomeSections() {
-  const data = useHomeData()
+  const [listingRetry, setListingRetry] = useState(0)
+  const data = useHomeData(listingRetry)
   const { data: session } = authClient.useSession()
   const sellingHref = getSellingHref(
     session?.user as HomeSessionUser | undefined
   )
   return (
     <>
-      <FeaturedListings data={data} />
+      <FeaturedListings
+        data={data}
+        onRetry={() => setListingRetry((value) => value + 1)}
+      />
       <HowItWorks />
       <PopularCategories data={data} />
       <WhyChooseUs />
