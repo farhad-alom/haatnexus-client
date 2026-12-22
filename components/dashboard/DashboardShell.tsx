@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { useState, type ReactNode } from "react"
-import { ArrowLeft, Bell, LogOut, Menu, Store } from "lucide-react"
+import { ArrowLeft, LogOut, Menu, Store } from "lucide-react"
 import { toast } from "sonner"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
@@ -20,6 +20,7 @@ import {
   type DashboardRole,
 } from "@/lib/dashboard-menu"
 import { authClient } from "@/lib/auth-client"
+import { NotificationsBell } from "@/components/shared/NotificationsBell"
 
 interface DashboardShellProps {
   role: DashboardRole
@@ -126,7 +127,9 @@ function DashboardSidebarFooter({
   compact?: boolean
 }) {
   return (
-    <div className={`mt-auto flex flex-col gap-1 border-t border-sidebar-border pt-4 ${compact ? "p-2" : "p-4"}`}>
+    <div
+      className={`mt-auto flex flex-col gap-1 border-t border-sidebar-border pt-4 ${compact ? "p-2" : "p-4"}`}
+    >
       <Link
         href="/"
         onClick={onNavigate}
@@ -158,7 +161,9 @@ function DesktopSidebar({
   onLogout: () => void
 }) {
   return (
-    <aside className={`sticky top-0 hidden h-svh shrink-0 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground lg:flex ${role === "admin" ? "w-44" : "w-40"}`}>
+    <aside
+      className={`sticky top-0 hidden h-svh shrink-0 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground lg:flex ${role === "admin" ? "w-44" : "w-40"}`}
+    >
       <div className="flex h-16 shrink-0 items-center gap-3 border-b border-sidebar-border px-2">
         <div className="flex size-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
           <Store className="size-5" />
@@ -180,7 +185,9 @@ function DesktopSidebar({
 export function DashboardShellSkeleton({ role }: { role: DashboardRole }) {
   return (
     <div className="flex min-h-svh bg-background">
-      <aside className={`hidden shrink-0 flex-col border-r border-border bg-card lg:flex ${role === "admin" ? "w-44" : "w-40"}`}>
+      <aside
+        className={`hidden shrink-0 flex-col border-r border-border bg-card lg:flex ${role === "admin" ? "w-44" : "w-40"}`}
+      >
         <div className="flex h-16 shrink-0 items-center gap-3 border-b border-border px-2">
           <Skeleton className="size-9 rounded-lg" />
           <div className="space-y-2">
@@ -314,16 +321,7 @@ export function DashboardShell({ role, children }: DashboardShellProps) {
           </div>
 
           <div className="flex shrink-0 items-center gap-3">
-            <Button
-              type="button"
-              variant="outline"
-              size="icon"
-              aria-label="Notifications"
-              title="Notifications"
-              className="size-10 rounded-full"
-            >
-              <Bell className="size-4" />
-            </Button>
+            <NotificationsBell />
             <div className="flex items-center gap-2 rounded-full border border-border bg-muted/40 p-1 sm:pr-3">
               <Avatar className="size-9">
                 <AvatarImage src={user?.image || undefined} alt={userName} />

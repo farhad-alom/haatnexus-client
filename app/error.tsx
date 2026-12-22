@@ -1,30 +1,29 @@
-﻿"use client";
+"use client"
 
-import { useEffect } from "react";
-import { Container } from "@/components/shared/Container";
-import { ErrorMessage } from "@/components/shared/ErrorMessage";
+import { useEffect } from "react"
+import { Container } from "@/components/shared/Container"
+import { ErrorMessage } from "@/components/shared/ErrorMessage"
 
-interface GlobalErrorProps {
-  error: Error & { digest?: string };
-  reset: () => void;
+interface AppErrorProps {
+  error: Error & { digest?: string }
+  reset: () => void
 }
 
-export default function GlobalErrorPage({ error, reset }: GlobalErrorProps) {
-  // ডেভেলপমেন্টে এরর কনসোলে দেখানো
+// route render ব্যর্থ হলে friendly retry state দেখানো হয়।
+export default function AppError({ error, reset }: AppErrorProps) {
   useEffect(() => {
-    console.error(error);
-  }, [error]);
+    console.error("Page rendering failed", error.digest || "")
+  }, [error])
 
   return (
-    // গ্লোবাল এরর পেজ
-    <main className="min-h-[50vh] py-10 sm:py-16">
+    <main className="py-12 sm:py-16">
       <Container className="max-w-3xl">
         <ErrorMessage
-          title="Something went wrong"
-          message="We could not load this page right now. Please try again."
+          title="This page could not be displayed"
+          message="A temporary problem interrupted the page. Please try again."
           onRetry={reset}
         />
       </Container>
     </main>
-  );
+  )
 }

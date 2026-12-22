@@ -1,10 +1,9 @@
-﻿"use client";
+﻿"use client"
 
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import Link from "next/link"
+import { usePathname, useRouter } from "next/navigation"
+import { useState } from "react"
 import {
-  Bell,
   ChevronDown,
   Heart,
   LayoutDashboard,
@@ -18,11 +17,12 @@ import {
   Star,
   Store,
   type LucideIcon,
-} from "lucide-react";
-import { toast } from "sonner";
-import { Logo } from "@/components/shared/Logo";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
+} from "lucide-react"
+import { toast } from "sonner"
+import { Logo } from "@/components/shared/Logo"
+import { NotificationsBell } from "@/components/shared/NotificationsBell"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -31,30 +31,30 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Input } from "@/components/ui/input";
+} from "@/components/ui/dropdown-menu"
+import { Input } from "@/components/ui/input"
 import {
   Sheet,
   SheetContent,
   SheetHeader,
   SheetTitle,
   SheetTrigger,
-} from "@/components/ui/sheet";
-import { authClient } from "@/lib/auth-client";
-import { cn } from "@/lib/utils";
+} from "@/components/ui/sheet"
+import { authClient } from "@/lib/auth-client"
+import { cn } from "@/lib/utils"
 
 interface NavMenuItem {
-  href: string;
-  label: string;
-  icon: LucideIcon;
+  href: string
+  label: string
+  icon: LucideIcon
 }
 
 interface SessionUserInfo {
-  name?: string | null;
-  email?: string | null;
-  image?: string | null;
-  role?: string | null;
-  sellerStatus?: string | null;
+  name?: string | null
+  email?: string | null
+  image?: string | null
+  role?: string | null
+  sellerStatus?: string | null
 }
 
 const navLinks = [
@@ -63,33 +63,33 @@ const navLinks = [
   { href: "/categories", label: "Categories" },
   { href: "/about", label: "About Us" },
   { href: "/contact", label: "Contact" },
-];
+]
 
 // নামের প্রথম অংশ ও শেষ নামের আদ্যক্ষর দেখানোর হেল্পার
 function getShortName(name?: string | null): string {
-  const trimmed = (name || "Member").trim();
-  const parts = trimmed.split(/\s+/);
+  const trimmed = (name || "Member").trim()
+  const parts = trimmed.split(/\s+/)
   if (parts.length === 1) {
-    return parts[0];
+    return parts[0]
   }
-  return `${parts[0]} ${parts[1][0]}.`;
+  return `${parts[0]} ${parts[1][0]}.`
 }
 
 // নামের আদ্যক্ষর (Avatar Fallback) বের করার হেল্পার
 function getInitials(name?: string | null): string {
-  const parts = (name || "HN").trim().split(/\s+/);
+  const parts = (name || "HN").trim().split(/\s+/)
   if (parts.length === 1) {
-    return parts[0].slice(0, 2).toUpperCase();
+    return parts[0].slice(0, 2).toUpperCase()
   }
-  return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+  return `${parts[0][0]}${parts[1][0]}`.toUpperCase()
 }
 
 // রোল অনুযায়ী ড্রপডাউন মেনু ও ব্যাজ ঠিক করার হেল্পার
 function getRoleConfig(user: SessionUserInfo): {
-  roleLabel: string;
-  badgeText: string;
-  badgeClassName: string;
-  items: NavMenuItem[];
+  roleLabel: string
+  badgeText: string
+  badgeClassName: string
+  items: NavMenuItem[]
 } {
   if (user.role === "admin") {
     return {
@@ -97,24 +97,45 @@ function getRoleConfig(user: SessionUserInfo): {
       badgeText: "Admin",
       badgeClassName: "bg-secondary text-secondary-foreground",
       items: [
-        { href: "/dashboard/admin", label: "Admin Dashboard", icon: ShieldCheck },
-        { href: "/dashboard/admin/profile", label: "Profile Settings", icon: Settings },
+        {
+          href: "/dashboard/admin",
+          label: "Admin Dashboard",
+          icon: ShieldCheck,
+        },
+        {
+          href: "/dashboard/admin/profile",
+          label: "Profile Settings",
+          icon: Settings,
+        },
       ],
-    };
+    }
   }
 
   if (user.role === "seller" && user.sellerStatus === "approved") {
     return {
       roleLabel: "Approved Seller",
       badgeText: "Seller",
-      badgeClassName: "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200",
+      badgeClassName:
+        "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200",
       items: [
         { href: "/dashboard/seller", label: "Seller Dashboard", icon: Store },
-        { href: "/dashboard/seller/listings", label: "My Listings", icon: Package },
-        { href: "/dashboard/seller/orders", label: "My Orders", icon: ShoppingBag },
-        { href: "/dashboard/seller/profile", label: "Profile Settings", icon: Settings },
+        {
+          href: "/dashboard/seller/listings",
+          label: "My Listings",
+          icon: Package,
+        },
+        {
+          href: "/dashboard/seller/orders",
+          label: "My Orders",
+          icon: ShoppingBag,
+        },
+        {
+          href: "/dashboard/seller/profile",
+          label: "Profile Settings",
+          icon: Settings,
+        },
       ],
-    };
+    }
   }
 
   if (user.role === "seller") {
@@ -124,9 +145,13 @@ function getRoleConfig(user: SessionUserInfo): {
       badgeClassName: "bg-secondary text-secondary-foreground",
       items: [
         { href: "/dashboard/seller", label: "Seller Dashboard", icon: Store },
-        { href: "/dashboard/user/profile", label: "Profile Settings", icon: Settings },
+        {
+          href: "/dashboard/user/profile",
+          label: "Profile Settings",
+          icon: Settings,
+        },
       ],
-    };
+    }
   }
 
   return {
@@ -138,55 +163,59 @@ function getRoleConfig(user: SessionUserInfo): {
       { href: "/dashboard/user/orders", label: "My Orders", icon: ShoppingBag },
       { href: "/dashboard/user/reviews", label: "My Reviews", icon: Star },
       { href: "/dashboard/user/wishlist", label: "Wishlist", icon: Heart },
-      { href: "/dashboard/user/profile", label: "Profile Settings", icon: Settings },
+      {
+        href: "/dashboard/user/profile",
+        label: "Profile Settings",
+        icon: Settings,
+      },
     ],
-  };
+  }
 }
 
 // হেডার নেভিগেশন কম্পোনেন্ট (পাবলিক + লগইন করা অবস্থার মেনু)
 export function Navbar() {
-  const pathname = usePathname();
-  const router = useRouter();
-  const [search, setSearch] = useState("");
-  const [open, setOpen] = useState(false);
+  const pathname = usePathname()
+  const router = useRouter()
+  const [search, setSearch] = useState("")
+  const [open, setOpen] = useState(false)
 
-  const { data: session, isPending } = authClient.useSession();
-  const currentUser = session?.user as SessionUserInfo | undefined;
-  const roleConfig = currentUser ? getRoleConfig(currentUser) : null;
+  const { data: session, isPending } = authClient.useSession()
+  const currentUser = session?.user as SessionUserInfo | undefined
+  const roleConfig = currentUser ? getRoleConfig(currentUser) : null
 
   // সার্চ সাবমিট হলে listings পেজে নিয়ে যাবে
   const handleSearch = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const value = search.trim();
+    event.preventDefault()
+    const value = search.trim()
     if (!value) {
-      router.push("/listings");
-      setOpen(false);
-      return;
+      router.push("/listings")
+      setOpen(false)
+      return
     }
-    router.push(`/listings?search=${encodeURIComponent(value)}`);
-    setOpen(false);
-  };
+    router.push(`/listings?search=${encodeURIComponent(value)}`)
+    setOpen(false)
+  }
 
   // লগআউট হ্যান্ডলার
   const handleLogout = async () => {
     try {
-      await authClient.signOut();
-      setOpen(false);
-      toast.success("Logged out successfully");
-      router.push("/");
-      router.refresh();
+      await authClient.signOut()
+      setOpen(false)
+      toast.success("Logged out successfully")
+      router.push("/")
+      router.refresh()
     } catch {
-      toast.error("Failed to log out. Please try again.");
+      toast.error("Failed to log out. Please try again.")
     }
-  };
+  }
 
   // লিংক অ্যাক্টিভ কিনা চেক
   const isActive = (href: string) => {
     if (href === "/") {
-      return pathname === "/";
+      return pathname === "/"
     }
-    return pathname.startsWith(href);
-  };
+    return pathname.startsWith(href)
+  }
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/80 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/85">
@@ -194,7 +223,10 @@ export function Navbar() {
         <Logo />
 
         {/* ডেস্কটপ নেভিগেশন */}
-        <nav className="hidden items-center gap-5 lg:flex" aria-label="Primary navigation">
+        <nav
+          className="hidden items-center gap-5 lg:flex"
+          aria-label="Primary navigation"
+        >
           {navLinks.map((link) => (
             <Link
               key={link.href}
@@ -232,16 +264,7 @@ export function Navbar() {
             <div className="h-10 w-36 animate-pulse rounded-full bg-muted" />
           ) : currentUser && roleConfig ? (
             <>
-              {/* ভবিষ্যৎ নোটিফিকেশন বেলের রিজার্ভড জায়গা */}
-              <button
-                type="button"
-                aria-label="Notifications (coming soon)"
-                title="Notifications — reserved slot"
-                className="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-border bg-muted/40 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-              >
-                <Bell className="h-4 w-4" />
-                <span className="sr-only">Reserved notification slot</span>
-              </button>
+              <NotificationsBell />
 
               {/* প্রোফাইল অ্যাভাটার ও রোল অনুযায়ী ড্রপডাউন মেনু */}
               <DropdownMenu>
@@ -262,13 +285,19 @@ export function Navbar() {
                           {getInitials(currentUser.name)}
                         </AvatarFallback>
                       </Avatar>
-                      <span className="max-w-28 truncate">{getShortName(currentUser.name)}</span>
+                      <span className="max-w-28 truncate">
+                        {getShortName(currentUser.name)}
+                      </span>
                       <ChevronDown className="h-4 w-4 text-muted-foreground" />
                     </button>
                   }
                 />
 
-                <DropdownMenuContent align="end" sideOffset={8} className="w-60 p-1.5">
+                <DropdownMenuContent
+                  align="end"
+                  sideOffset={8}
+                  className="w-60 p-1.5"
+                >
                   <DropdownMenuGroup>
                     <DropdownMenuLabel className="flex flex-col gap-0.5 px-2.5 py-2">
                       <div className="flex items-center justify-between gap-2">
@@ -296,7 +325,7 @@ export function Navbar() {
 
                   <DropdownMenuGroup>
                     {roleConfig.items.map((item) => {
-                      const Icon = item.icon;
+                      const Icon = item.icon
                       return (
                         <DropdownMenuItem
                           key={item.href}
@@ -306,7 +335,7 @@ export function Navbar() {
                           <Icon className="h-4 w-4 text-primary" />
                           <span>{item.label}</span>
                         </DropdownMenuItem>
-                      );
+                      )
                     })}
                   </DropdownMenuGroup>
 
@@ -328,14 +357,14 @@ export function Navbar() {
               <Button
                 variant="outline"
                 onClick={() => {
-                  router.push("/login");
+                  router.push("/login")
                 }}
               >
                 Login
               </Button>
               <Button
                 onClick={() => {
-                  router.push("/register");
+                  router.push("/register")
                 }}
               >
                 Register
@@ -346,16 +375,7 @@ export function Navbar() {
 
         {/* মোবাইল ডান পাশের কন্ট্রোল (লগইন থাকলে বেল + অ্যাভাটার, নাহলে মেনু বাটন) */}
         <div className="ml-auto flex items-center gap-1.5 md:hidden">
-          {currentUser ? (
-            <button
-              type="button"
-              aria-label="Notifications (coming soon)"
-              title="Notifications — reserved slot"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
-            >
-              <Bell className="h-5 w-5" />
-            </button>
-          ) : null}
+          {currentUser ? <NotificationsBell /> : null}
 
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger
@@ -385,7 +405,10 @@ export function Navbar() {
                 )
               }
             />
-            <SheetContent side="right" className="w-[320px] overflow-y-auto sm:w-[360px]">
+            <SheetContent
+              side="right"
+              className="w-[320px] overflow-y-auto sm:w-[360px]"
+            >
               <SheetHeader>
                 <SheetTitle className="text-left">
                   <span className="font-[family-name:var(--font-heading)] text-xl text-foreground">
@@ -410,7 +433,10 @@ export function Navbar() {
                 </form>
 
                 {/* মোবাইল নেভিগেশন লিংক */}
-                <nav className="flex flex-col gap-1" aria-label="Mobile navigation">
+                <nav
+                  className="flex flex-col gap-1"
+                  aria-label="Mobile navigation"
+                >
                   {navLinks.map((link) => (
                     <Link
                       key={link.href}
@@ -463,9 +489,12 @@ export function Navbar() {
                       </span>
                     </div>
 
-                    <nav className="flex flex-col gap-1" aria-label="Mobile account navigation">
+                    <nav
+                      className="flex flex-col gap-1"
+                      aria-label="Mobile account navigation"
+                    >
                       {roleConfig.items.map((item) => {
-                        const Icon = item.icon;
+                        const Icon = item.icon
                         return (
                           <Link
                             key={item.href}
@@ -476,7 +505,7 @@ export function Navbar() {
                             <Icon className="h-4 w-4 text-primary" />
                             <span>{item.label}</span>
                           </Link>
-                        );
+                        )
                       })}
                       <button
                         type="button"
@@ -493,16 +522,16 @@ export function Navbar() {
                     <Button
                       variant="outline"
                       onClick={() => {
-                        setOpen(false);
-                        router.push("/login");
+                        setOpen(false)
+                        router.push("/login")
                       }}
                     >
                       Login
                     </Button>
                     <Button
                       onClick={() => {
-                        setOpen(false);
-                        router.push("/register");
+                        setOpen(false)
+                        router.push("/register")
                       }}
                     >
                       Register
@@ -526,7 +555,7 @@ export function Navbar() {
               key={link.href}
               href={link.href}
               className={cn(
-                "whitespace-nowrap text-sm font-medium transition-colors hover:text-primary",
+                "text-sm font-medium whitespace-nowrap transition-colors hover:text-primary",
                 isActive(link.href) ? "text-primary" : "text-muted-foreground"
               )}
             >
@@ -536,5 +565,5 @@ export function Navbar() {
         </nav>
       </div>
     </header>
-  );
+  )
 }

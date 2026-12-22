@@ -1,4 +1,5 @@
 import {
+  Bell,
   CreditCard,
   FolderTree,
   Heart,
@@ -30,6 +31,7 @@ export const dashboardMenu: Record<DashboardRole, DashboardMenuItem[]> = {
     { label: "Overview", href: "/dashboard/user", icon: LayoutDashboard },
     { label: "My Orders", href: "/dashboard/user/orders", icon: ShoppingBag },
     { label: "My Reviews", href: "/dashboard/user/reviews", icon: Star },
+    { label: "Notifications", href: "/dashboard/notifications", icon: Bell },
     { label: "Wishlist", href: "/dashboard/user/wishlist", icon: Heart },
     {
       label: "Become a Seller",
@@ -47,6 +49,7 @@ export const dashboardMenu: Record<DashboardRole, DashboardMenuItem[]> = {
       icon: PlusCircle,
     },
     { label: "My Sales", href: "/dashboard/seller/sales", icon: TrendingUp },
+    { label: "Notifications", href: "/dashboard/notifications", icon: Bell },
     {
       label: "My Purchases",
       href: "/dashboard/seller/purchases",
@@ -71,6 +74,7 @@ export const dashboardMenu: Record<DashboardRole, DashboardMenuItem[]> = {
       icon: CreditCard,
     },
     { label: "Reviews", href: "/dashboard/admin/reviews", icon: Star },
+    { label: "Notifications", href: "/dashboard/notifications", icon: Bell },
   ],
 }
 
