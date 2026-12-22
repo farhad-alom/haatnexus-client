@@ -20,6 +20,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { CatalogImage } from "@/components/catalog/CatalogImage"
+import { ListingCard } from "@/components/catalog/ListingCard"
 import { Container } from "@/components/shared/Container"
 import { authClient } from "@/lib/auth-client"
 import {
@@ -124,7 +125,7 @@ function useHomeData() {
     const controller = new AbortController()
     const query = new URLSearchParams({
       featured: "true",
-      limit: "4",
+      limit: "6",
       page: "1",
     })
 
@@ -132,7 +133,7 @@ function useHomeData() {
       .then((result) =>
         setState((current) => ({
           ...current,
-          listings: result.items.slice(0, 4),
+          listings: result.items.slice(0, 6),
           listingsLoading: false,
         }))
       )
@@ -179,54 +180,6 @@ function useHomeData() {
   }, [])
 
   return state
-}
-
-// featured listing-এর ছবি ও live price সমান compact card-এ দেখানো হয়।
-function FeaturedListingCard({ listing }: { listing: PublicListing }) {
-  const price = new Intl.NumberFormat("en-BD", {
-    maximumFractionDigits: 0,
-  }).format(listing.price)
-  const condition =
-    listing.condition === "like-new"
-      ? "Like New"
-      : listing.condition[0].toUpperCase() + listing.condition.slice(1)
-  return (
-    <Card className="h-full gap-0 p-0 transition-shadow hover:shadow-md">
-      <Link
-        href={`/listings/${encodeURIComponent(listing._id)}`}
-        className="flex h-full flex-col"
-      >
-        <div className="relative aspect-[4/3] bg-muted">
-          <CatalogImage
-            src={listing.images[0] || ""}
-            alt={listing.title}
-            sizes="(max-width: 640px) 80vw, (max-width: 1024px) 40vw, 25vw"
-          />
-        </div>
-        <CardContent className="flex flex-1 flex-col gap-2 p-3 sm:p-4">
-          <div className="flex items-center justify-between gap-2 text-xs">
-            <span className="rounded-full bg-primary/10 px-2 py-1 font-medium text-primary">
-              {condition}
-            </span>
-            <span className="truncate text-muted-foreground">
-              {listing.location}
-            </span>
-          </div>
-          <h3 className="line-clamp-1 min-h-5 font-heading font-semibold">
-            {listing.title}
-          </h3>
-          <div className="mt-auto flex items-center justify-between gap-2 border-t border-border pt-2">
-            <span className="font-semibold whitespace-nowrap tabular-nums">
-              ৳ {price}
-            </span>
-            <span className="text-xs font-medium text-primary">
-              View details <ArrowRight className="ml-0.5 inline size-3.5" />
-            </span>
-          </div>
-        </CardContent>
-      </Link>
-    </Card>
-  )
 }
 
 // API category অনুযায়ী ছবিসহ সমান clickable card তৈরি করা হয়।
@@ -284,8 +237,8 @@ function FeaturedListings({ data }: { data: HomeDataState }) {
           </Button>
         </div>
         {data.listingsLoading ? (
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
-            {Array.from({ length: 4 }, (_, index) => (
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {Array.from({ length: 6 }, (_, index) => (
               <Card key={index} className="gap-0 p-0">
                 <Skeleton className="aspect-[4/3] rounded-none" />
                 <div className="space-y-3 p-3 sm:p-4">
@@ -297,9 +250,9 @@ function FeaturedListings({ data }: { data: HomeDataState }) {
             ))}
           </div>
         ) : data.listings.length > 0 ? (
-          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {data.listings.map((listing) => (
-              <FeaturedListingCard key={listing._id} listing={listing} />
+              <ListingCard key={listing._id} listing={listing} />
             ))}
           </div>
         ) : (
