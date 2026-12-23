@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { RequireRole } from "@/components/auth/RequireRole";
 import {
@@ -15,13 +16,17 @@ interface SellerSessionUser {
   sellerStatus?: string | null;
 }
 
-// অনুমোদন না পাওয়া পর্যন্ত seller পেজের জায়গায় status দেখানো হয়।
+// অনুমোদন না পাওয়া পর্যন্ত purchases বাদে বাকি seller পেজে status দেখানো হয়।
 function SellerDashboardContent({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
   const { data: session } = authClient.useSession();
   const user = session?.user as SellerSessionUser | undefined;
   const sellerStatus = user?.sellerStatus;
+  const isPurchasesRoute =
+    pathname === "/dashboard/seller/purchases" ||
+    pathname.startsWith("/dashboard/seller/purchases/");
 
-  if (sellerStatus !== "approved") {
+  if (sellerStatus !== "approved" && !isPurchasesRoute) {
     return <SellerApplicationFlow mode="seller" />;
   }
 

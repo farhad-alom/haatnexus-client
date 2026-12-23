@@ -167,6 +167,7 @@ function PaymentResultError({
 export function PaymentResult({ mode, orderId }: PaymentResultProps) {
   const { data: session, isPending: sessionPending } = authClient.useSession()
   const viewerId = session?.user.id || ""
+  const viewerRole = (session?.user as { role?: string } | undefined)?.role
   const [result, setResult] = useState<PaymentResultData | null>(null)
   const [retryCount, setRetryCount] = useState(0)
   const requestKey = JSON.stringify([mode, orderId, viewerId, retryCount])
@@ -318,6 +319,10 @@ export function PaymentResult({ mode, orderId }: PaymentResultProps) {
   const summaryLabel = isPaid
     ? `Paid via ${gatewayLabel}`
     : `Attempted via ${gatewayLabel}`
+  const orderDetailsHref =
+    viewerRole === "seller"
+      ? `/dashboard/seller/purchases/${encodeURIComponent(order._id)}`
+      : `/dashboard/user/orders/${encodeURIComponent(order._id)}`
 
   return (
     <CheckoutFrame status={isPaid ? "success" : "cancel"}>
@@ -433,7 +438,7 @@ export function PaymentResult({ mode, orderId }: PaymentResultProps) {
               {isPaid ? (
                 <Button
                   nativeButton={false}
-                  render={<a href="#order-details" />}
+                  render={<Link href={orderDetailsHref} />}
                   className="h-11 w-full px-5 sm:w-auto"
                 >
                   View Order Details

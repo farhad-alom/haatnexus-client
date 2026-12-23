@@ -11,6 +11,7 @@ import {
   FileImage,
   LockKeyhole,
   Loader2,
+  Receipt,
   ShieldAlert,
   Upload,
 } from "lucide-react"
@@ -769,6 +770,11 @@ export function SellerApplicationFlow({ mode }: SellerApplicationFlowProps) {
             ? "Check the latest update on your seller application."
             : "Your seller registration is saved. Add a verification document to submit your application."
         }
+        action={{
+          label: "My Purchases",
+          href: "/dashboard/seller/purchases",
+          icon: <Receipt className="size-4" />,
+        }}
       />
       {loadError ? (
         <div className="space-y-3">

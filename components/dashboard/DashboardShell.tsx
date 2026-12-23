@@ -30,6 +30,25 @@ interface DashboardShellProps {
 interface DashboardSessionUser {
   name?: string | null
   image?: string | null
+  sellerStatus?: string | null
+}
+
+const UNAPPROVED_SELLER_HREFS = new Set([
+  "/dashboard/seller",
+  "/dashboard/notifications",
+  "/dashboard/seller/purchases",
+])
+
+// pending/rejected seller হলে শুধু ব্যবহারযোগ্য লিংকগুলো দেখানো হয়।
+function getVisibleMenuItems(
+  role: DashboardRole,
+  sellerStatus?: string | null
+): DashboardMenuItem[] {
+  const items = dashboardMenu[role]
+  if (role === "seller" && sellerStatus !== "approved") {
+    return items.filter((item) => UNAPPROVED_SELLER_HREFS.has(item.href))
+  }
+  return items
 }
 
 // ভূমিকা অনুযায়ী সাইডবারে দেখানো নাম নির্ধারণ করা হয়।
@@ -72,14 +91,15 @@ function getCurrentItem(
 // লিংকগুলো দিয়ে ভূমিকা-ভিত্তিক মেনু তৈরি করা হয়।
 function DashboardNavigation({
   role,
+  menuItems,
   pathname,
   onNavigate,
 }: {
   role: DashboardRole
+  menuItems: DashboardMenuItem[]
   pathname: string
   onNavigate?: () => void
 }) {
-  const menuItems = dashboardMenu[role]
   const currentItem = getCurrentItem(pathname, menuItems)
   const compact = role !== "admin"
 
@@ -153,10 +173,12 @@ function DashboardSidebarFooter({
 // ডেস্কটপ সাইডবারের ব্র্যান্ড ও নেভিগেশন দেখানো হয়।
 function DesktopSidebar({
   role,
+  menuItems,
   pathname,
   onLogout,
 }: {
   role: DashboardRole
+  menuItems: DashboardMenuItem[]
   pathname: string
   onLogout: () => void
 }) {
@@ -175,7 +197,7 @@ function DesktopSidebar({
           </p>
         </div>
       </div>
-      <DashboardNavigation role={role} pathname={pathname} />
+      <DashboardNavigation role={role} menuItems={menuItems} pathname={pathname} />
       <DashboardSidebarFooter onLogout={onLogout} compact={role !== "admin"} />
     </aside>
   )
@@ -240,7 +262,8 @@ export function DashboardShell({ role, children }: DashboardShellProps) {
 
   const user = session?.user as DashboardSessionUser | undefined
   const userName = user?.name?.trim() || "Member"
-  const currentItem = getCurrentItem(pathname, dashboardMenu[role])
+  const menuItems = getVisibleMenuItems(role, user?.sellerStatus)
+  const currentItem = getCurrentItem(pathname, menuItems)
   const pageTitle = currentItem?.label || "Overview"
   const dashboardLabel = getDashboardLabel(role)
 
@@ -257,7 +280,12 @@ export function DashboardShell({ role, children }: DashboardShellProps) {
 
   return (
     <div className="flex min-h-svh bg-background">
-      <DesktopSidebar role={role} pathname={pathname} onLogout={handleLogout} />
+      <DesktopSidebar
+        role={role}
+        menuItems={menuItems}
+        pathname={pathname}
+        onLogout={handleLogout}
+      />
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-border bg-card px-4 md:px-6 lg:px-8">
@@ -290,6 +318,7 @@ export function DashboardShell({ role, children }: DashboardShellProps) {
                 <div className="flex min-h-0 flex-1 flex-col">
                   <DashboardNavigation
                     role={role}
+                    menuItems={menuItems}
                     pathname={pathname}
                     onNavigate={() => setMobileMenuOpen(false)}
                   />

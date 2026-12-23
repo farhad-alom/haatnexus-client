@@ -139,12 +139,20 @@ function getRoleConfig(user: SessionUserInfo): {
   }
 
   if (user.role === "seller") {
+    const isRejected = user.sellerStatus === "rejected"
     return {
-      roleLabel: "Seller (Pending)",
-      badgeText: "Pending",
-      badgeClassName: "bg-secondary text-secondary-foreground",
+      roleLabel: isRejected ? "Seller (Rejected)" : "Seller (Pending)",
+      badgeText: isRejected ? "Rejected" : "Pending",
+      badgeClassName: isRejected
+        ? "bg-destructive/10 text-destructive"
+        : "bg-secondary text-secondary-foreground",
       items: [
-        { href: "/dashboard/seller", label: "Seller Dashboard", icon: Store },
+        { href: "/dashboard/seller", label: "Seller Status", icon: Store },
+        {
+          href: "/dashboard/seller/purchases",
+          label: "My Purchases",
+          icon: ShoppingBag,
+        },
         {
           href: "/dashboard/user/profile",
           label: "Profile Settings",
