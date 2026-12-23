@@ -86,7 +86,7 @@ export function AdminTransactions() {
     <div className="space-y-6">
       <DashboardPageHeader
         title="Transactions"
-        description="Monitor platform revenue, Stripe payment statuses, failed attempts, and issued refunds in BDT."
+        description="Monitor platform revenue, payment statuses (Stripe & SSLCommerz), failed attempts, and issued refunds in BDT."
       />
       <div className="grid gap-4 md:grid-cols-3">
         {[
@@ -199,12 +199,15 @@ export function AdminTransactions() {
                       <TableCell className="font-semibold">
                         ৳ {bdt.format(item.amount)}
                         <span className="block text-xs font-normal text-muted-foreground">
-                          {usd.format((item.chargeAmountMinor || 0) / 100)}{" "}
-                          charged by Stripe
+                          {(item.currency || "usd") === "bdt"
+                            ? `Paid via ${item.method === "sslcommerz" ? "SSLCommerz" : "BDT"}`
+                            : `${usd.format((item.chargeAmountMinor || 0) / 100)} charged by Stripe`}
                         </span>
                       </TableCell>
-                      <TableCell className="capitalize">
-                        {item.method}
+                      <TableCell>
+                        {(item.method || "stripe") === "sslcommerz"
+                          ? "SSLCommerz"
+                          : "Stripe"}
                       </TableCell>
                       <TableCell>
                         <StatusBadge status={item.status} />

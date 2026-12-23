@@ -127,8 +127,15 @@ export function AdminOrders() {
     if (!refundTarget) return
     setBusy(true)
     try {
-      await refundAdminOrder(refundTarget._id)
-      toast.success("Refund submitted. Order and listing were updated.")
+      const result = await refundAdminOrder(refundTarget._id)
+      const isProcessing =
+        result.refundStatus === "processing" ||
+        result.refundStatus === "initiated"
+      toast.success(
+        isProcessing
+          ? result.message || "Refund is processing at the payment gateway."
+          : "Refund confirmed. Order and listing were updated."
+      )
       setRefundTarget(null)
       const next = await getAdminOrders(
         search,
@@ -151,7 +158,7 @@ export function AdminOrders() {
     <div className="space-y-6">
       <DashboardPageHeader
         title="Manage Orders"
-        description="Inspect order fulfillment, review buyer-seller transactions, and issue Stripe refunds when needed."
+        description="Inspect order fulfillment, review buyer-seller transactions, and issue refunds when needed."
       />
       <Card>
         <CardContent className="flex flex-col gap-3 p-4 lg:flex-row">
@@ -407,8 +414,9 @@ export function AdminOrders() {
           <AlertDialogHeader>
             <AlertDialogTitle>Refund this paid order?</AlertDialogTitle>
             <AlertDialogDescription>
-              This sends a Stripe refund and updates the payment, order, and
-              listing. This action cannot be undone.
+              This sends a refund through the original payment gateway (Stripe or
+              SSLCommerz) and updates the payment, order, and listing once
+              confirmed. This action cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

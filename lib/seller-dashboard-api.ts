@@ -36,9 +36,9 @@ export interface SellerPayment {
   orderId: string
   transactionId: string
   amount: number
-  currency: "usd"
+  currency?: "usd" | "bdt"
   chargeAmountMinor: number
-  method: "stripe"
+  method?: "stripe" | "sslcommerz"
   status: "pending" | "paid" | "failed" | "refunded"
   createdAt: string
   updatedAt: string

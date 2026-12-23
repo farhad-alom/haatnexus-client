@@ -56,10 +56,19 @@ type PaymentStatusFilter = "all" | SellerPayment["status"]
 
 const pageSize = 3
 const orderMoneyFormatter = new Intl.NumberFormat("en-BD", { maximumFractionDigits: 0 })
-const paymentMoneyFormatter = new Intl.NumberFormat("en-US", {
+const usdMoneyFormatter = new Intl.NumberFormat("en-US", {
   style: "currency",
   currency: "USD",
 })
+
+// payment currency অনুযায়ী আলাদা format দেখানো হয় (BDT ও USD কখনো যোগ হয় না)।
+function formatSellerPaymentAmount(payment: SellerPayment): string {
+  const currency = payment.currency || "usd"
+  if (currency === "bdt") {
+    return `৳ ${orderMoneyFormatter.format(payment.chargeAmountMinor / 100)}`
+  }
+  return usdMoneyFormatter.format(payment.chargeAmountMinor / 100)
+}
 
 // তারিখ নিরাপদভাবে table-এ দেখানো হয়।
 function formatDate(value: string): string {
@@ -83,7 +92,7 @@ function matchesDate(value: string, filter: DateFilter): boolean {
   return Number.isFinite(createdAt) && createdAt >= Date.now() - 30 * 24 * 60 * 60 * 1000
 }
 
-// seller-এর order management এবং Stripe payment history দেখানো হয়।
+// seller-এর order management এবং payment history দেখানো হয়।
 export function SellerSales() {
   const [orders, setOrders] = useState<SellerOrder[] | null>(null)
   const [ordersError, setOrdersError] = useState("")
@@ -435,7 +444,7 @@ export function SellerSales() {
                           <TableCell>{order?.shippingAddress.name || "Buyer"}</TableCell>
                           <TableCell className="max-w-56 truncate">{order?.listingSnapshot.title || "Listing"}</TableCell>
                           <TableCell className="whitespace-nowrap font-medium tabular-nums">
-                            {paymentMoneyFormatter.format(payment.chargeAmountMinor / 100)}
+                            {formatSellerPaymentAmount(payment)}
                           </TableCell>
                           <TableCell><StatusBadge status={payment.status} /></TableCell>
                           <TableCell className="whitespace-nowrap">{formatDate(payment.createdAt)}</TableCell>
@@ -450,7 +459,7 @@ export function SellerSales() {
             <EmptyState
               icon={Search}
               title={payments?.length ? "No matching payments" : "No payment history"}
-              description="Seller payment records from Stripe will appear here."
+              description="Seller payment records from Stripe and SSLCommerz will appear here."
             />
           )}
         </TabsContent>

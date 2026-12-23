@@ -268,13 +268,26 @@ export async function getAdminOrderDetails(
   return result
 }
 
-// paid order-এর Stripe refund server-এ নিশ্চিত করা হয়।
-export async function refundAdminOrder(orderId: string): Promise<void> {
-  await requestAdminApi(
-    `/payments/${encodeURIComponent(orderId)}/refund`,
-    { method: "PATCH" },
-    true
+// paid order-এর Stripe বা SSLCommerz refund server-এ নিশ্চিত করা হয়।
+export async function refundAdminOrder(
+  orderId: string,
+): Promise<{ message: string; refundStatus?: string }> {
+  const token = await getListingApiToken()
+  const response = await fetch(
+    `${LISTING_API_URL}/api/payments/${encodeURIComponent(orderId)}/refund`,
+    {
+      method: "PATCH",
+      headers: { Authorization: `Bearer ${token}` },
+      cache: "no-store",
+    }
   )
+  const result = await readListingApiResponse<{ refundStatus?: string }>(
+    response
+  )
+  return {
+    message: result.message,
+    refundStatus: result.data?.refundStatus,
+  }
 }
 
 // transaction ledger ও participant summary আনা হয়।

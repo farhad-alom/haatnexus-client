@@ -31,10 +31,11 @@ import { Textarea } from "@/components/ui/textarea"
 import { authClient } from "@/lib/auth-client"
 import {
   createBuyerOrder,
-  createStripeCheckout,
+  createPaymentCheckout,
   getCheckoutQuote,
   type CheckoutQuote,
   type CheckoutShippingAddress,
+  type PaymentMethod,
 } from "@/lib/checkout-api"
 import { getListingApiToken } from "@/lib/listing-api"
 import {
@@ -69,6 +70,13 @@ function formatUsd(amountMinor: number): string {
     style: "currency",
     currency: "USD",
   }).format(amountMinor / 100)
+}
+
+// BDT-তে SSLCommerz-এর listing price দেখানো হয়।
+function formatBdt(amount: number): string {
+  return `৳ ${new Intl.NumberFormat("en-BD", {
+    maximumFractionDigits: 2,
+  }).format(amount)}`
 }
 
 // ডেলিভারির জন্য প্রয়োজনীয় field-গুলো হাতে যাচাই করা হয়।
@@ -168,6 +176,7 @@ export function CheckoutPage({ listingId }: CheckoutPageProps) {
   const [result, setResult] = useState<CheckoutPageResult | null>(null)
   const [retryCount, setRetryCount] = useState(0)
   const [address, setAddress] = useState(EMPTY_ADDRESS)
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("stripe")
   const [fieldErrors, setFieldErrors] = useState<ShippingErrors>({})
   const [formError, setFormError] = useState("")
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -297,13 +306,21 @@ export function CheckoutPage({ listingId }: CheckoutPageProps) {
         },
         token
       )
-      const checkout = await createStripeCheckout(order._id, token)
+      const checkout = await createPaymentCheckout(
+        order._id,
+        token,
+        paymentMethod
+      )
 
-      if (checkout.amountMinor !== currentResult.quote.amountMinor) {
+      if (
+        paymentMethod === "stripe" &&
+        checkout.currency === "usd" &&
+        checkout.amountMinor !== currentResult.quote.amountMinor
+      ) {
         setResult({
           ...currentResult,
           quote: {
-            currency: checkout.currency,
+            currency: "usd",
             amountMinor: checkout.amountMinor,
           },
         })
@@ -359,6 +376,11 @@ export function CheckoutPage({ listingId }: CheckoutPageProps) {
   const listing = currentResult.listing
   const quote = currentResult.quote
   const sellerName = listing.seller?.name || "Seller information unavailable"
+  const isSslcommerz = paymentMethod === "sslcommerz"
+  const gatewayLabel = isSslcommerz ? "SSLCommerz" : "Stripe"
+  const displayTotal = isSslcommerz
+    ? formatBdt(listing.price)
+    : formatUsd(quote.amountMinor)
 
   return (
     <CheckoutFrame status="secure">
@@ -376,7 +398,7 @@ export function CheckoutPage({ listingId }: CheckoutPageProps) {
               Secure Checkout
             </h1>
             <p className="text-sm text-muted-foreground sm:text-base">
-              Enter your delivery details, then complete payment safely on Stripe.
+              Enter your delivery details, choose a payment method, then complete payment safely on {gatewayLabel}.
             </p>
           </div>
         </div>
@@ -385,7 +407,7 @@ export function CheckoutPage({ listingId }: CheckoutPageProps) {
           aria-label="Checkout progress"
           className="grid grid-cols-3 gap-2 rounded-xl border border-border bg-card p-3 sm:gap-4 sm:p-4"
         >
-          {["Shipping Details", "Stripe Checkout", "Confirmation"].map(
+          {["Shipping Details", `${gatewayLabel} Checkout`, "Confirmation"].map(
             (step, index) => (
               <li
                 key={step}
@@ -529,6 +551,50 @@ export function CheckoutPage({ listingId }: CheckoutPageProps) {
                   ) : null}
                 </div>
 
+                <div className="space-y-2.5 pt-1">
+                  <Label>Payment Method</Label>
+                  <div className="grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Payment method">
+                    <button
+                      type="button"
+                      role="radio"
+                      aria-checked={paymentMethod === "stripe"}
+                      onClick={() => {
+                        setPaymentMethod("stripe")
+                        setFormError("")
+                      }}
+                      className={`flex flex-col items-start gap-1 rounded-xl border p-4 text-left transition-colors ${
+                        paymentMethod === "stripe"
+                          ? "border-primary bg-primary/5 ring-1 ring-primary"
+                          : "border-border bg-card hover:bg-muted/50"
+                      }`}
+                    >
+                      <span className="text-sm font-semibold">Stripe (USD)</span>
+                      <span className="text-xs text-muted-foreground">
+                        International cards · {formatUsd(quote.amountMinor)}
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      role="radio"
+                      aria-checked={paymentMethod === "sslcommerz"}
+                      onClick={() => {
+                        setPaymentMethod("sslcommerz")
+                        setFormError("")
+                      }}
+                      className={`flex flex-col items-start gap-1 rounded-xl border p-4 text-left transition-colors ${
+                        paymentMethod === "sslcommerz"
+                          ? "border-primary bg-primary/5 ring-1 ring-primary"
+                          : "border-border bg-card hover:bg-muted/50"
+                      }`}
+                    >
+                      <span className="text-sm font-semibold">SSLCommerz (BDT)</span>
+                      <span className="text-xs text-muted-foreground">
+                        Local cards & MFS · {formatBdt(listing.price)}
+                      </span>
+                    </button>
+                  </div>
+                </div>
+
                 <div className="pt-2">
                   <Button
                     type="submit"
@@ -546,13 +612,15 @@ export function CheckoutPage({ listingId }: CheckoutPageProps) {
                       </>
                     ) : (
                       <>
-                        Pay {formatUsd(quote.amountMinor)} with Stripe
+                        Pay {displayTotal} with {gatewayLabel}
                         <ArrowRight className="size-4" aria-hidden="true" />
                       </>
                     )}
                   </Button>
                   <p className="mt-3 text-center text-xs text-muted-foreground">
-                    Your payment is securely processed in USD by Stripe.
+                    {isSslcommerz
+                      ? "Your payment is securely processed in BDT by SSLCommerz (min ৳10, max ৳500,000)."
+                      : "Your payment is securely processed in USD by Stripe."}
                   </p>
                 </div>
               </form>
@@ -595,20 +663,20 @@ export function CheckoutPage({ listingId }: CheckoutPageProps) {
                   <div className="flex items-center justify-between gap-4">
                     <span className="text-muted-foreground">Listing total</span>
                     <span className="font-medium tabular-nums">
-                      {formatUsd(quote.amountMinor)}
+                      {displayTotal}
                     </span>
                   </div>
                   <div className="flex items-center justify-between gap-4 border-t border-border pt-3 text-base font-semibold">
                     <span>Total due</span>
                     <span className="tabular-nums">
-                      {formatUsd(quote.amountMinor)}
+                      {displayTotal}
                     </span>
                   </div>
                 </div>
                 <p className="text-xs leading-relaxed text-muted-foreground">
-                  This USD total is calculated by the server using the same fixed
-                  rate as Stripe. Delivery details are saved with your order; no
-                  separate delivery fee is added.
+                  {isSslcommerz
+                    ? "You will be charged the exact BDT listing price on SSLCommerz. Delivery details are saved with your order; no separate delivery fee is added."
+                    : "This USD total is calculated by the server using the same fixed rate as Stripe. Delivery details are saved with your order; no separate delivery fee is added."}
                 </p>
               </CardContent>
             </Card>
@@ -622,7 +690,7 @@ export function CheckoutPage({ listingId }: CheckoutPageProps) {
                 <div className="space-y-1">
                   <h2 className="text-sm font-semibold">Protected payment</h2>
                   <p className="text-xs leading-relaxed text-muted-foreground">
-                    Your card details are entered on Stripe&apos;s secure page and
+                    Your payment details are entered on {gatewayLabel}&apos;s secure page and
                     are never stored by HaatNexus.
                   </p>
                 </div>

@@ -5,6 +5,9 @@ export interface CheckoutShippingAddress {
   city: string
 }
 
+export type PaymentMethod = "stripe" | "sslcommerz"
+export type PaymentCurrency = "usd" | "bdt"
+
 export interface CheckoutQuote {
   currency: "usd"
   amountMinor: number
@@ -25,15 +28,19 @@ export interface CheckoutOrder {
 export interface BuyerPaymentSummary {
   orderId: string
   status: "pending" | "paid" | "failed" | "refunded"
-  currency: "usd"
+  currency: PaymentCurrency
+  method: PaymentMethod
   chargeAmountMinor: number
 }
 
-export interface StripeCheckout {
+export interface PaymentCheckoutSession {
   url: string
-  currency: "usd"
+  currency: PaymentCurrency
+  method: PaymentMethod
   amountMinor: number
 }
+
+export type StripeCheckout = PaymentCheckoutSession
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"
 
@@ -111,16 +118,21 @@ function isCheckoutOrder(value: unknown): value is CheckoutOrder {
   )
 }
 
-// payment history-র USD amount ও status যাচাই করা হয়।
+// payment history-র USD/BDT amount, method ও status যাচাই করা হয় (পুরনো record হলে stripe/usd)।
 function isBuyerPaymentSummary(value: unknown): value is BuyerPaymentSummary {
+  if (!isRecord(value)) {
+    return false
+  }
+  const currency = value.currency ?? "usd"
+  const method = value.method ?? "stripe"
   return (
-    isRecord(value) &&
     /^[a-f\d]{24}$/i.test(String(value.orderId || "")) &&
     (value.status === "pending" ||
       value.status === "paid" ||
       value.status === "failed" ||
       value.status === "refunded") &&
-    value.currency === "usd" &&
+    (currency === "usd" || currency === "bdt") &&
+    (method === "stripe" || method === "sslcommerz") &&
     typeof value.chargeAmountMinor === "number" &&
     Number.isSafeInteger(value.chargeAmountMinor) &&
     value.chargeAmountMinor > 0
@@ -171,48 +183,60 @@ export async function createBuyerOrder(
   return data
 }
 
-// শুধু order id দিয়ে server-side Stripe checkout তৈরি করা হয়।
-export async function createStripeCheckout(
+// order id ও নির্বাচিত gateway দিয়ে server-side Stripe বা SSLCommerz checkout তৈরি করা হয়।
+export async function createPaymentCheckout(
   orderId: string,
-  token: string
-): Promise<StripeCheckout> {
+  token: string,
+  method: PaymentMethod = "stripe"
+): Promise<PaymentCheckoutSession> {
   const response = await fetch(`${API_BASE_URL}/api/payments/checkout`, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${token}`,
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({ orderId }),
+    body: JSON.stringify({ orderId, method }),
     cache: "no-store",
   })
   const data = await readApiData(response)
 
+  const currency = isRecord(data) ? data.currency : undefined
+  const responseMethod = isRecord(data) ? (data.method ?? method) : undefined
   if (
     !isRecord(data) ||
     typeof data.url !== "string" ||
-    data.currency !== "usd" ||
+    (currency !== "usd" && currency !== "bdt") ||
+    (responseMethod !== "stripe" && responseMethod !== "sslcommerz") ||
     typeof data.amountMinor !== "number" ||
     !Number.isSafeInteger(data.amountMinor) ||
     data.amountMinor <= 0
   ) {
-    throw new Error("The server returned an invalid Stripe checkout session.")
+    throw new Error("The server returned an invalid payment checkout session.")
   }
 
   let checkoutUrl: URL
   try {
     checkoutUrl = new URL(data.url)
   } catch {
-    throw new Error("The server returned an invalid Stripe checkout URL.")
+    throw new Error("The server returned an invalid checkout URL.")
   }
   if (checkoutUrl.protocol !== "https:") {
-    throw new Error("The Stripe checkout URL must use HTTPS.")
+    throw new Error("The checkout URL must use HTTPS.")
   }
 
   return {
     url: checkoutUrl.toString(),
-    currency: data.currency,
+    currency,
+    method: responseMethod,
     amountMinor: data.amountMinor,
   }
+}
+
+export async function createStripeCheckout(
+  orderId: string,
+  token: string
+): Promise<StripeCheckout> {
+  return createPaymentCheckout(orderId, token, "stripe")
 }
 
 // buyer-এর order API থেকে authenticated confirmation আনা হয়।
@@ -240,7 +264,7 @@ export async function getBuyerOrder(
   return data
 }
 
-// buyer-এর payment তালিকা থেকে Stripe charge amount নেওয়া হয়।
+// buyer-এর payment তালিকা থেকে gateway ও charge amount নেওয়া হয়।
 export async function getBuyerPayments(
   token: string,
   signal?: AbortSignal
@@ -254,5 +278,9 @@ export async function getBuyerPayments(
   if (!Array.isArray(data) || !data.every(isBuyerPaymentSummary)) {
     throw new Error("The server returned invalid payment details.")
   }
-  return data
+  return data.map((item) => ({
+    ...item,
+    currency: item.currency || "usd",
+    method: item.method || "stripe",
+  }))
 }

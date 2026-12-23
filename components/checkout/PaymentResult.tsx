@@ -50,12 +50,37 @@ type PaymentDisplayState =
   | "processing"
   | "unverified"
 
-// Stripe-এ নিশ্চিত হওয়া USD amount দেখানো হয়।
-function formatUsd(amountMinor: number): string {
+// currency অনুযায়ী payment amount দেখানো হয়।
+function formatPaymentAmount(
+  amountMinor: number,
+  currency: "usd" | "bdt",
+): string {
+  if (currency === "bdt") {
+    return `৳ ${new Intl.NumberFormat("en-BD", {
+      maximumFractionDigits: 2,
+    }).format(amountMinor / 100)}`
+  }
   return new Intl.NumberFormat("en-US", {
     style: "currency",
     currency: "USD",
   }).format(amountMinor / 100)
+}
+
+// একাধিক payment থাকলে paid আগে, তারপর refunded, pending ও সর্বশেষ record বাছাই করা হয়।
+function pickPrimaryPayment(
+  payments: BuyerPaymentSummary[],
+  orderId: string,
+): BuyerPaymentSummary | undefined {
+  const matching = payments.filter((item) => item.orderId === orderId)
+  if (matching.length === 0) {
+    return undefined
+  }
+  return (
+    matching.find((item) => item.status === "paid") ||
+    matching.find((item) => item.status === "refunded") ||
+    matching.find((item) => item.status === "pending") ||
+    matching[0]
+  )
 }
 
 // order এবং payment status মিলিয়ে সঠিক result state নির্ধারণ করা হয়।
@@ -169,7 +194,7 @@ export function PaymentResult({ mode, orderId }: PaymentResultProps) {
           return
         }
 
-        const payment = payments.find((item) => item.orderId === orderId)
+        const payment = pickPrimaryPayment(payments, orderId)
         if (!payment) {
           setResult({
             key: requestKey,
@@ -257,11 +282,17 @@ export function PaymentResult({ mode, orderId }: PaymentResultProps) {
   const order = currentResult.order
   const payment = currentResult.payment
   const displayState = getPaymentDisplayState(order, payment, mode)
+  const gatewayLabel = payment.method === "sslcommerz" ? "SSLCommerz" : "Stripe"
+  const currencyCode = payment.currency === "bdt" ? "BDT" : "USD"
+  const formattedAmount = formatPaymentAmount(
+    payment.chargeAmountMinor,
+    payment.currency || "usd",
+  )
 
   if (displayState === "unverified") {
     return (
       <PaymentResultError
-        message="Stripe has not confirmed a successful payment for this order."
+        message={`${gatewayLabel} has not confirmed a successful payment for this order.`}
         onRetry={() => setRetryCount((count) => count + 1)}
       />
     )
@@ -280,11 +311,13 @@ export function PaymentResult({ mode, orderId }: PaymentResultProps) {
   const description = isPaid
     ? "Your payment is confirmed. Your order is ready for the seller to prepare."
     : isRefunded
-      ? "This payment was refunded. Stripe will return the funds to your original payment method."
+      ? `This payment was refunded. ${gatewayLabel} will return the funds to your original payment method.`
       : isProcessing
         ? "We are still checking your payment. Please wait a moment before trying again."
         : "Your payment was not completed. No successful charge was confirmed, and you can return to checkout."
-  const summaryLabel = isPaid ? "Paid via Stripe" : "Attempted via Stripe"
+  const summaryLabel = isPaid
+    ? `Paid via ${gatewayLabel}`
+    : `Attempted via ${gatewayLabel}`
 
   return (
     <CheckoutFrame status={isPaid ? "success" : "cancel"}>
@@ -346,7 +379,7 @@ export function PaymentResult({ mode, orderId }: PaymentResultProps) {
                   </p>
                 </div>
                 <span className="shrink-0 text-sm font-semibold tabular-nums sm:text-base">
-                  {formatUsd(payment.chargeAmountMinor)}
+                  {formattedAmount}
                 </span>
               </div>
 
@@ -390,7 +423,7 @@ export function PaymentResult({ mode, orderId }: PaymentResultProps) {
                           : "Not completed"}
                   </span>
                   <p className="pt-1 text-xs text-muted-foreground">
-                    {summaryLabel}: {formatUsd(payment.chargeAmountMinor)}
+                    {summaryLabel}: {formattedAmount}
                   </p>
                 </div>
               </div>
@@ -452,7 +485,7 @@ export function PaymentResult({ mode, orderId }: PaymentResultProps) {
                 aria-hidden="true"
               />
               <p>
-                Payment status and USD amount above are verified from HaatNexus&apos;s
+                Payment status and {currencyCode} amount above are verified from HaatNexus&apos;s
                 server records.
               </p>
             </div>
