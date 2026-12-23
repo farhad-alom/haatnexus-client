@@ -1,7 +1,6 @@
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { betterAuth } from "better-auth";
-import { APIError } from "better-auth/api";
-import { hashPassword } from "better-auth/crypto";
+import { APIError, createAuthMiddleware } from "better-auth/api";
 import { jwt } from "better-auth/plugins";
 import { MongoClient, ObjectId } from "mongodb";
 
@@ -37,25 +36,38 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
     minPasswordLength: 6,
-    // sign-up, change-password ও reset-password সব ক্ষেত্রেই পাসওয়ার্ড নিয়ম যাচাই করা হয়।
-    password: {
-      hash: async (password) => {
-        if (password.length < 6) {
-          throw APIError.from("BAD_REQUEST", {
-            message: "Password must be at least 6 characters",
-            code: "PASSWORD_TOO_SHORT",
-          });
-        }
-        if (!/[A-Z]/.test(password) || !/[a-z]/.test(password)) {
-          throw APIError.from("BAD_REQUEST", {
-            message:
-              "Password must contain at least one uppercase and one lowercase letter",
-            code: "WEAK_PASSWORD",
-          });
-        }
-        return hashPassword(password);
-      },
-    },
+  },
+  hooks: {
+    before: createAuthMiddleware(async (ctx) => {
+      if (
+        ctx.path !== "/sign-up/email" &&
+        ctx.path !== "/change-password" &&
+        ctx.path !== "/reset-password"
+      ) {
+        return;
+      }
+
+      const body = ctx.body as Record<string, unknown> | undefined;
+      const passwordValue =
+        ctx.path === "/sign-up/email" ? body?.password : body?.newPassword;
+      if (typeof passwordValue !== "string") {
+        return;
+      }
+
+      if (passwordValue.length < 6) {
+        throw APIError.from("BAD_REQUEST", {
+          message: "Password must be at least 6 characters",
+          code: "PASSWORD_TOO_SHORT",
+        });
+      }
+      if (!/[A-Z]/.test(passwordValue) || !/[a-z]/.test(passwordValue)) {
+        throw APIError.from("BAD_REQUEST", {
+          message:
+            "Password must contain at least one uppercase and one lowercase letter",
+          code: "WEAK_PASSWORD",
+        });
+      }
+    }),
   },
 
   // Google key দেওয়া থাকলে তবেই Google লগইন চালু হবে
