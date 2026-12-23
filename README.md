@@ -4,7 +4,7 @@ Frontend web application for **HaatNexus**, a community buy & sell marketplace f
 
 ## Purpose
 
-Provides the public marketplace experience (home, browse/search listings, categories, listing details, AI assistant chat) and role-protected dashboards for buyers (`user`), approved sellers (`seller`), and admins (`admin`), including Stripe checkout and PDF receipt downloads.
+Provides the public marketplace experience (home, browse/search listings, categories, listing details, AI assistant chat) and role-protected dashboards for buyers (`user`), approved sellers (`seller`), and admins (`admin`), including Stripe (USD) and SSLCommerz (BDT) checkout and PDF receipt downloads.
 
 ## Live URL
 
@@ -16,15 +16,15 @@ Provides the public marketplace experience (home, browse/search listings, catego
 - Responsive public storefront with featured listings, category browsing, URL-synced search/filters/sorting/pagination, and listing details with seller reviews
 - Authentication powered by BetterAuth (MongoDB adapter + JWT plugin) with email/password and optional Google login
 - Role-protected dashboards for Buyer, Seller (with pending/rejected status flow), and Admin
-- Seller listing management (create/edit/delete with multi-image upload via server proxy)
-- Buyer checkout with BDT order total and server-quoted USD Stripe charge note
-- Order timeline, delivery/shipping actions, review dialog, wishlist, and PDF receipt download
-- Admin analytics charts, user/seller moderation, listing approval & featured pin management, category CRUD, orders, refunds, and review moderation
+- Seller listing management (create/edit/delete with multi-image upload via server proxy and automatic client-side compression for up to 5 MB images)
+- Buyer checkout with payment method choice: **Stripe (USD)** with server-quoted conversion or **SSLCommerz (BDT)** for local cards and MFS
+- Order timeline, delivery/shipping actions, review dialog, wishlist, gateway-aware payment result verification, and PDF receipt download
+- Admin analytics charts, user/seller moderation, listing approval & featured pin management, category CRUD, orders, gateway-aware refunds, high-risk SSLCommerz review (`Approve` / `Refund` / `Check Refund Status`), and review moderation
 - Shared notifications bell and `/dashboard/notifications` center across all roles
 - Floating **HaatNexus Assistant** chat panel on public routes
 
 ## Test Credentials
-> **Note:** These are demo accounts created only for testing, not real personal email addresses. To log in, enter the email and password exactly as shown in the table.
+> **Note:** enter the email and password exactly as shown in the table.
 
 
 | Role | Email | Password |
