@@ -29,7 +29,7 @@ Provides the public marketplace experience (home, browse/search listings, catego
 
 | Role | Email | Password |
 |------|-------|----------|
-| Admin | `admin@haatnexus.com` | `Admin@haatnexus.com` |
+| Admin | `Admin@haatnexus.com` | `Admin@haatnexus.com` |
 | Seller (approved) | `Seller@haatnexus.com` | `Seller@haatnexus.com` |
 | Buyer | `Buyer@haatnexus.com` | `Buyer@haatnexus.com` |
 
