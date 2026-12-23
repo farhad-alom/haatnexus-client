@@ -2,6 +2,19 @@
 
 import { useEffect, useMemo, useState } from "react"
 import { CreditCard, Search } from "lucide-react"
+import { toast } from "sonner"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
 import { DashboardPageHeader } from "@/components/dashboard/DashboardPageHeader"
 import { ErrorMessage } from "@/components/shared/ErrorMessage"
 import { Card, CardContent } from "@/components/ui/card"
@@ -23,7 +36,12 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { Skeleton } from "@/components/ui/skeleton"
-import { getAdminPayments, type AdminPayment } from "@/lib/admin-dashboard-api"
+import {
+  getAdminPayments,
+  refundAdminOrder,
+  resolveRiskPayment,
+  type AdminPayment,
+} from "@/lib/admin-dashboard-api"
 
 const bdt = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 })
 const usd = new Intl.NumberFormat("en-US", {
@@ -43,6 +61,11 @@ export function AdminTransactions() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState("")
   const [retry, setRetry] = useState(0)
+  const [busyOrderId, setBusyOrderId] = useState("")
+  const [pendingAction, setPendingAction] = useState<{
+    payment: AdminPayment
+    type: "approve" | "refund" | "check-refund"
+  } | null>(null)
   useEffect(() => {
     const timer = window.setTimeout(() => {
       setLoading(true)
@@ -81,6 +104,31 @@ export function AdminTransactions() {
   const refunded = payments
     .filter((item) => item.status === "refunded")
     .reduce((sum, item) => sum + item.amount, 0)
+
+  // risk approve/refund অথবা processing refund status যাচাই চালানো হয়।
+  async function handleConfirmAction() {
+    if (!pendingAction || busyOrderId) return
+    const { payment, type } = pendingAction
+    setBusyOrderId(payment.orderId)
+    try {
+      const result =
+        type === "check-refund" && payment.status === "paid"
+          ? await refundAdminOrder(payment.orderId)
+          : await resolveRiskPayment(
+              payment.orderId,
+              type === "approve" ? "approve" : "refund",
+            )
+      toast.success(result.message)
+      setPendingAction(null)
+      setRetry((value) => value + 1)
+    } catch (reason) {
+      toast.error(
+        reason instanceof Error ? reason.message : "Could not complete action.",
+      )
+    } finally {
+      setBusyOrderId("")
+    }
+  }
 
   return (
     <div className="space-y-6">
@@ -159,7 +207,7 @@ export function AdminTransactions() {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <Table className="min-w-[850px]">
+            <Table className="min-w-[960px]">
               <TableHeader>
                 <TableRow>
                   <TableHead>Transaction ID</TableHead>
@@ -170,55 +218,138 @@ export function AdminTransactions() {
                   <TableHead>Method</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead>Date</TableHead>
+                  <TableHead>Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {loading ? (
                   Array.from({ length: 5 }, (_, index) => (
                     <TableRow key={index}>
-                      <TableCell colSpan={8}>
+                      <TableCell colSpan={9}>
                         <Skeleton className="h-8 w-full" />
                       </TableCell>
                     </TableRow>
                   ))
                 ) : rows.length ? (
-                  rows.map((item) => (
-                    <TableRow key={item._id}>
-                      <TableCell className="font-semibold">
-                        {item.transactionId}
-                      </TableCell>
-                      <TableCell>
-                        #{item.orderId.slice(-8).toUpperCase()}
-                      </TableCell>
-                      <TableCell>
-                        {item.buyer?.name || item.buyer?.email || "Buyer"}
-                      </TableCell>
-                      <TableCell>
-                        {item.seller?.name || item.seller?.email || "Seller"}
-                      </TableCell>
-                      <TableCell className="font-semibold">
-                        ৳ {bdt.format(item.amount)}
-                        <span className="block text-xs font-normal text-muted-foreground">
-                          {(item.currency || "usd") === "bdt"
-                            ? `Paid via ${item.method === "sslcommerz" ? "SSLCommerz" : "BDT"}`
-                            : `${usd.format((item.chargeAmountMinor || 0) / 100)} charged by Stripe`}
-                        </span>
-                      </TableCell>
-                      <TableCell>
-                        {(item.method || "stripe") === "sslcommerz"
-                          ? "SSLCommerz"
-                          : "Stripe"}
-                      </TableCell>
-                      <TableCell>
-                        <StatusBadge status={item.status} />
-                      </TableCell>
-                      <TableCell>{date(item.createdAt)}</TableCell>
-                    </TableRow>
-                  ))
+                  rows.map((item) => {
+                    const isHighRisk =
+                      item.status === "pending" &&
+                      item.gatewayResponse?.sslcommerzRiskLevel === 1
+                    const refundStatus = String(
+                      item.gatewayResponse?.sslcommerzRefundStatus || "",
+                    ).toLowerCase()
+                    const isRefundProcessing =
+                      refundStatus === "processing" ||
+                      refundStatus === "initiated"
+                    const isRowBusy = busyOrderId === item.orderId
+
+                    return (
+                      <TableRow key={item._id}>
+                        <TableCell className="font-semibold">
+                          {item.transactionId}
+                        </TableCell>
+                        <TableCell>
+                          #{item.orderId.slice(-8).toUpperCase()}
+                        </TableCell>
+                        <TableCell>
+                          {item.buyer?.name || item.buyer?.email || "Buyer"}
+                        </TableCell>
+                        <TableCell>
+                          {item.seller?.name || item.seller?.email || "Seller"}
+                        </TableCell>
+                        <TableCell className="font-semibold">
+                          ৳ {bdt.format(item.amount)}
+                          <span className="block text-xs font-normal text-muted-foreground">
+                            {(item.currency || "usd") === "bdt"
+                              ? `Paid via ${item.method === "sslcommerz" ? "SSLCommerz" : "BDT"}`
+                              : `${usd.format((item.chargeAmountMinor || 0) / 100)} charged by Stripe`}
+                          </span>
+                        </TableCell>
+                        <TableCell>
+                          {(item.method || "stripe") === "sslcommerz"
+                            ? "SSLCommerz"
+                            : "Stripe"}
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <StatusBadge status={item.status} />
+                            {isHighRisk ? (
+                              <Badge variant="destructive">High Risk</Badge>
+                            ) : null}
+                            {isRefundProcessing && item.status !== "refunded" ? (
+                              <Badge variant="secondary">Refund processing</Badge>
+                            ) : null}
+                          </div>
+                        </TableCell>
+                        <TableCell>{date(item.createdAt)}</TableCell>
+                        <TableCell>
+                          {isHighRisk && isRefundProcessing ? (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              disabled={isRowBusy}
+                              onClick={() =>
+                                setPendingAction({
+                                  payment: item,
+                                  type: "check-refund",
+                                })
+                              }
+                            >
+                              Check Refund Status
+                            </Button>
+                          ) : isHighRisk ? (
+                            <div className="flex flex-wrap gap-2">
+                              <Button
+                                size="sm"
+                                disabled={isRowBusy}
+                                onClick={() =>
+                                  setPendingAction({
+                                    payment: item,
+                                    type: "approve",
+                                  })
+                                }
+                              >
+                                Approve
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="destructive"
+                                disabled={isRowBusy}
+                                onClick={() =>
+                                  setPendingAction({
+                                    payment: item,
+                                    type: "refund",
+                                  })
+                                }
+                              >
+                                Refund
+                              </Button>
+                            </div>
+                          ) : item.status === "paid" && isRefundProcessing ? (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              disabled={isRowBusy}
+                              onClick={() =>
+                                setPendingAction({
+                                  payment: item,
+                                  type: "check-refund",
+                                })
+                              }
+                            >
+                              Check Refund Status
+                            </Button>
+                          ) : (
+                            <span className="text-xs text-muted-foreground">—</span>
+                          )}
+                        </TableCell>
+                      </TableRow>
+                    )
+                  })
                 ) : (
                   <TableRow>
                     <TableCell
-                      colSpan={8}
+                      colSpan={9}
                       className="h-24 text-center text-muted-foreground"
                     >
                       No transactions found.
@@ -233,6 +364,47 @@ export function AdminTransactions() {
           Showing {rows.length} of {payments.length} transactions
         </div>
       </div>
+      <AlertDialog
+        open={Boolean(pendingAction)}
+        onOpenChange={(open) => {
+          if (!open && !busyOrderId) {
+            setPendingAction(null)
+          }
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {pendingAction?.type === "approve"
+                ? "Approve risk-flagged payment?"
+                : pendingAction?.type === "check-refund"
+                  ? "Check SSLCommerz refund status?"
+                  : "Refund risk-flagged payment?"}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {pendingAction?.type === "approve"
+                ? "This re-validates the transaction with SSLCommerz, marks it paid, and confirms the order (or refunds automatically if the listing is already sold)."
+                : pendingAction?.type === "check-refund"
+                  ? "This queries SSLCommerz for the latest refund status without creating a duplicate refund."
+                  : "This sends a refund request to SSLCommerz for this flagged transaction."}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={Boolean(busyOrderId)}>
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction
+              disabled={Boolean(busyOrderId)}
+              onClick={(event) => {
+                event.preventDefault()
+                void handleConfirmAction()
+              }}
+            >
+              {busyOrderId ? "Processing..." : "Confirm"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   )
 }

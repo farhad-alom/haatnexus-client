@@ -69,6 +69,11 @@ export interface AdminPayment {
   currency?: string
   method: string
   status: string
+  gatewayResponse?: {
+    sslcommerzRiskLevel?: number
+    sslcommerzRefundRefId?: string
+    sslcommerzRefundStatus?: string
+  }
   createdAt: string
   order: AdminOrder | null
   buyer: { name?: string; email?: string } | null
@@ -278,6 +283,33 @@ export async function refundAdminOrder(
     {
       method: "PATCH",
       headers: { Authorization: `Bearer ${token}` },
+      cache: "no-store",
+    }
+  )
+  const result = await readListingApiResponse<{ refundStatus?: string }>(
+    response
+  )
+  return {
+    message: result.message,
+    refundStatus: result.data?.refundStatus,
+  }
+}
+
+// risk-flagged SSLCommerz payment-এর admin approve বা refund চালানো হয়।
+export async function resolveRiskPayment(
+  orderId: string,
+  action: "approve" | "refund",
+): Promise<{ message: string; refundStatus?: string }> {
+  const token = await getListingApiToken()
+  const response = await fetch(
+    `${LISTING_API_URL}/api/payments/${encodeURIComponent(orderId)}/resolve-risk`,
+    {
+      method: "PATCH",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ action }),
       cache: "no-store",
     }
   )
