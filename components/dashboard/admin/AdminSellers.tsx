@@ -39,6 +39,7 @@ import {
   getAdminSellerApplications,
   getAdminSellerDetails,
   getAdminSellers,
+  reviewAdminSeller,
   reviewAdminSellerApplication,
   suspendAdminSeller,
   type AdminSellerApplication,
@@ -252,14 +253,15 @@ export function AdminSellers() {
     try {
       if (action.kind === "approve" || action.kind === "reject") {
         const applicationId = action.seller.application?._id
-        if (!applicationId) {
-          throw new Error("The seller application could not be found.")
+        if (applicationId) {
+          await reviewAdminSellerApplication(applicationId, action.kind)
+        } else {
+          await reviewAdminSeller(action.seller.id, action.kind)
         }
-        await reviewAdminSellerApplication(applicationId, action.kind)
         toast.success(
           action.kind === "approve"
             ? "Seller approved. Seller access is now enabled."
-            : "Seller application rejected.",
+            : "Seller request rejected.",
         )
         setSelectedApplication(null)
       } else {
@@ -410,6 +412,33 @@ export function AdminSellers() {
                                     <Eye className="size-4" />
                                     Review
                                   </Button>
+                                ) : null}
+                                {!seller.application &&
+                                seller.role === "seller" &&
+                                seller.sellerStatus === "pending" ? (
+                                  <>
+                                    <Button
+                                      type="button"
+                                      size="sm"
+                                      onClick={() =>
+                                        setAction({ kind: "approve", seller })
+                                      }
+                                    >
+                                      <ShieldCheck className="size-4" />
+                                      Approve
+                                    </Button>
+                                    <Button
+                                      type="button"
+                                      variant="destructive"
+                                      size="sm"
+                                      onClick={() =>
+                                        setAction({ kind: "reject", seller })
+                                      }
+                                    >
+                                      <ShieldAlert className="size-4" />
+                                      Reject
+                                    </Button>
+                                  </>
                                 ) : null}
                                 {seller.role === "seller" ? (
                                   <Button

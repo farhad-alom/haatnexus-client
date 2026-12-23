@@ -583,6 +583,17 @@ export async function reviewAdminSellerApplication(
   )
 }
 
+// আবেদন ছাড়া pending seller-কে সরাসরি approve বা reject করা হয়।
+export async function reviewAdminSeller(
+  sellerId: string,
+  decision: "approve" | "reject"
+): Promise<AdminUser> {
+  return requestAdminApi<AdminUser>(
+    `/admin/sellers/${encodeURIComponent(sellerId)}/${decision}`,
+    { method: "PATCH" }
+  )
+}
+
 // seller account-এ suspension প্রয়োগ করা হয়।
 export async function suspendAdminSeller(sellerId: string): Promise<AdminUser> {
   return requestAdminApi<AdminUser>(
