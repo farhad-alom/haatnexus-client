@@ -16,6 +16,7 @@ import {
 } from "lucide-react"
 import { toast } from "sonner"
 import { authClient } from "@/lib/auth-client"
+import { prepareImageDataUrl } from "@/lib/image-upload"
 import { DashboardPageHeader } from "@/components/dashboard/DashboardPageHeader"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
@@ -63,23 +64,6 @@ interface SellerApplicationFlowProps {
 }
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"
-
-// ফাইলকে আপলোডের জন্য base64 data URL-এ রূপান্তর করা হয়।
-function fileToBase64(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader()
-    reader.onload = () => {
-      if (typeof reader.result === "string") {
-        resolve(reader.result)
-        return
-      }
-      reject(new Error("Could not read the selected document."))
-    }
-    reader.onerror = () =>
-      reject(new Error("Could not read the selected document."))
-    reader.readAsDataURL(file)
-  })
-}
 
 // JWT টোকেন দিয়ে Express API-তে পাঠানোর জন্য সেশন নেওয়া হয়।
 async function getApiToken(): Promise<string> {
@@ -367,7 +351,7 @@ function ApplicationForm({
     setErrors((previous) => ({ ...previous, document: undefined }))
     setIsUploading(true)
     try {
-      const base64Image = await fileToBase64(file)
+      const base64Image = await prepareImageDataUrl(file)
       setDocumentPreview(base64Image)
       const response = await fetch(`${API_BASE_URL}/api/upload`, {
         method: "POST",

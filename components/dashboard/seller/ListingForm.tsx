@@ -17,6 +17,7 @@ import {
   X,
 } from "lucide-react"
 import { toast } from "sonner"
+import { prepareImageDataUrl } from "@/lib/image-upload"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -76,23 +77,6 @@ const EMPTY_FORM: FormValues = {
   condition: "used",
   price: "",
   location: "",
-}
-
-// ফাইলকে upload API-তে পাঠানোর জন্য base64 data URL-এ রূপান্তর করা হয়।
-function fileToBase64(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader()
-    reader.onload = () => {
-      if (typeof reader.result === "string") {
-        resolve(reader.result)
-        return
-      }
-      reject(new Error("Could not read the selected image."))
-    }
-    reader.onerror = () =>
-      reject(new Error("Could not read the selected image."))
-    reader.readAsDataURL(file)
-  })
 }
 
 // ফর্ম লোডের সময় page skeleton দেখানো হয়।
@@ -251,7 +235,7 @@ export function ListingForm({ mode, listingId }: ListingFormProps) {
         setUploadProgress(
           `Uploading ${index + 1} of ${selectedFiles.length}...`
         )
-        const base64Image = await fileToBase64(selectedFiles[index])
+        const base64Image = await prepareImageDataUrl(selectedFiles[index])
         const response = await fetch(`${LISTING_API_URL}/api/upload`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },

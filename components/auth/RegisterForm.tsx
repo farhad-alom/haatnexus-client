@@ -18,6 +18,7 @@ import {
   User,
 } from "lucide-react";
 import { toast } from "sonner";
+import { prepareImageDataUrl } from "@/lib/image-upload";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -47,22 +48,6 @@ interface UploadApiResponse {
 }
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
-
-// ফাইলকে base64 data URL-এ রূপান্তর করার হেল্পার
-function fileToBase64(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === "string") {
-        resolve(reader.result);
-        return;
-      }
-      reject(new Error("Could not read image file"));
-    };
-    reader.onerror = () => reject(new Error("Could not read image file"));
-    reader.readAsDataURL(file);
-  });
-}
 
 // রেজিস্ট্রেশন ফর্ম কম্পোনেন্ট
 export function RegisterForm() {
@@ -123,7 +108,7 @@ export function RegisterForm() {
     setIsUploading(true);
 
     try {
-      const base64DataUrl = await fileToBase64(file);
+      const base64DataUrl = await prepareImageDataUrl(file);
       setAvatarPreview(base64DataUrl);
 
       const response = await fetch(`${API_BASE_URL}/api/upload`, {

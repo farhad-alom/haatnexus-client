@@ -17,6 +17,7 @@ import {
   Upload,
 } from "lucide-react"
 import { toast } from "sonner"
+import { prepareImageDataUrl } from "@/lib/image-upload"
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -66,22 +67,6 @@ const EMPTY_FORM: CategoryFormValues = {
   description: "",
   image: "",
   isActive: true,
-}
-
-// ফাইলকে upload API-তে পাঠানোর জন্য base64 data URL-এ রূপান্তর করা হয়।
-function fileToBase64(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader()
-    reader.onload = () => {
-      if (typeof reader.result === "string") {
-        resolve(reader.result)
-        return
-      }
-      reject(new Error("Could not read the selected image."))
-    }
-    reader.onerror = () => reject(new Error("Could not read the selected image."))
-    reader.readAsDataURL(file)
-  })
 }
 
 // ছবি দেখানোর আগে নিরাপদ HTTP URL নিশ্চিত করা হয়।
@@ -236,7 +221,7 @@ export function AdminCategories() {
     setIsUploading(true)
     setFormError("")
     try {
-      const dataUrl = await fileToBase64(file)
+      const dataUrl = await prepareImageDataUrl(file)
       const image = await uploadAdminCategoryImage(dataUrl)
       setForm((current) => ({ ...current, image }))
       toast.success("Category image uploaded.")
